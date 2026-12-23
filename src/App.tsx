@@ -1,13 +1,16 @@
-import { useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { ArrowDown, ArrowUpRight, Layers3, Moon, Sparkles, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import type { PointerPosition } from '@/components/hero-scene'
 
 const technologies = ['React 19', 'TypeScript', 'Tailwind CSS 4', 'shadcn/ui']
+const HeroCanvas = lazy(() => import('@/components/hero-canvas'))
 
 function App() {
   const [isDark, setIsDark] = useState(() =>
     document.documentElement.classList.contains('dark'),
   )
+  const pointer = useRef<PointerPosition>({ x: 0, y: 0 })
 
   const scrollToStack = () => {
     document.getElementById('stack')?.scrollIntoView({ behavior: 'smooth' })
@@ -55,7 +58,24 @@ function App() {
         </div>
       </header>
 
-      <main className="mx-auto flex min-h-[calc(100svh-88px)] w-full max-w-6xl flex-col items-center justify-center px-6 pb-20 pt-12 text-center sm:px-10">
+      <main
+        className="relative isolate mx-auto flex min-h-[calc(100svh-88px)] w-full max-w-6xl flex-col items-center justify-center px-6 pb-20 pt-12 text-center sm:px-10"
+        onPointerMove={(event) => {
+          const bounds = event.currentTarget.getBoundingClientRect()
+          pointer.current.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1
+          pointer.current.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1
+        }}
+        onPointerLeave={() => {
+          pointer.current.x = 0
+          pointer.current.y = 0
+        }}
+      >
+        <Suspense
+          fallback={<div aria-hidden="true" className="hero-scene-canvas" />}
+        >
+          <HeroCanvas pointer={pointer} />
+        </Suspense>
+
         <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm text-muted-foreground shadow-sm">
           <Sparkles aria-hidden="true" className="size-4 text-primary" />
           Tvoj novi React projekat

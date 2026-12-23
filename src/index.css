@@ -87,3 +87,30 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+.hero-scene-canvas {
+  position: absolute !important;
+  z-index: -1;
+  top: -2rem;
+  left: 0;
+  width: 100%;
+  height: min(72vh, 620px);
+  min-height: 420px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in oklch, var(--primary) 10%, transparent),
+    transparent 68%
+  );
+  opacity: 0.72;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 18%, transparent 72%);
+  mask-image: radial-gradient(ellipse at center, #000 18%, transparent 72%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
