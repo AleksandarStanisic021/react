@@ -1,11 +1,24 @@
-import { ArrowDown, ArrowUpRight, Layers3, Sparkles } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowDown, ArrowUpRight, Layers3, Moon, Sparkles, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 const technologies = ['React 19', 'TypeScript', 'Tailwind CSS 4', 'shadcn/ui']
 
 function App() {
+  const [isDark, setIsDark] = useState(() =>
+    document.documentElement.classList.contains('dark'),
+  )
+
   const scrollToStack = () => {
     document.getElementById('stack')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const toggleTheme = () => {
+    const nextIsDark = !isDark
+    document.documentElement.classList.toggle('dark', nextIsDark)
+    document.documentElement.style.colorScheme = nextIsDark ? 'dark' : 'light'
+    localStorage.setItem('theme', nextIsDark ? 'dark' : 'light')
+    setIsDark(nextIsDark)
   }
 
   return (
@@ -17,15 +30,29 @@ function App() {
           </span>
           <span>starter<span className="text-primary">.ui</span></span>
         </a>
-        <a
-          href="https://ui.shadcn.com/docs"
-          target="_blank"
-          rel="noreferrer"
-          className="hidden items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground sm:flex"
-        >
-          shadcn dokumentacija
-          <ArrowUpRight aria-hidden="true" className="size-4" />
-        </a>
+        <div className="flex items-center gap-3">
+          <a
+            href="https://ui.shadcn.com/docs"
+            target="_blank"
+            rel="noreferrer"
+            className="hidden items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground sm:flex"
+          >
+            shadcn dokumentacija
+            <ArrowUpRight aria-hidden="true" className="size-4" />
+          </a>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={isDark ? 'Uključi svetlu temu' : 'Uključi tamnu temu'}
+            aria-pressed={isDark}
+            title={isDark ? 'Uključi svetlu temu' : 'Uključi tamnu temu'}
+            onClick={toggleTheme}
+            className="rounded-full border border-border bg-card/80 text-muted-foreground shadow-sm backdrop-blur transition-all hover:bg-accent hover:text-foreground"
+          >
+            {isDark ? <Sun aria-hidden="true" className="size-4" /> : <Moon aria-hidden="true" className="size-4" />}
+          </Button>
+        </div>
       </header>
 
       <main className="mx-auto flex min-h-[calc(100svh-88px)] w-full max-w-6xl flex-col items-center justify-center px-6 pb-20 pt-12 text-center sm:px-10">

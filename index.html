@@ -9,6 +9,13 @@
       content="Početni React, TypeScript, Tailwind CSS i shadcn/ui projekat."
     />
     <title>starter.ui</title>
+    <script>
+      const savedTheme = localStorage.getItem('theme')
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+      const isDark = savedTheme ? savedTheme === 'dark' : prefersDark
+      document.documentElement.classList.toggle('dark', isDark)
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light'
+    </script>
   </head>
   <body>
     <div id="root"></div>
