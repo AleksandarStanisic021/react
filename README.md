@@ -1,32 +1,28 @@
-# React + TypeScript + Vite
+# starter.ui
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Početni projekat za izradu modernih interfejsa pomoću Reacta, TypeScripta,
+Tailwind CSS-a i shadcn/ui komponenti.
 
-Currently, two official plugins are available:
+## Pokretanje
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Komande
+
+- `npm run dev` — pokreće razvojni server.
+- `npm run build` — proverava TypeScript i pravi produkcioni build.
+- `npm run lint` — pokreće Oxlint.
+- `npm run preview` — lokalno prikazuje produkcioni build.
+
+## Struktura
+
+- `src/components/ui/` — shadcn/ui komponente.
+- `src/lib/utils.ts` — `cn` helper za spajanje Tailwind klasa.
+- `src/index.css` — Tailwind CSS i tema projekta.
+- `components.json` — shadcn/ui konfiguracija.
+
+Komponente u aplikaciji uvozi preko aliasa `@/`, na primer:
+`import { Button } from '@/components/ui/button'`.

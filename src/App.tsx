@@ -1,121 +1,85 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { ArrowDown, ArrowUpRight, Layers3, Sparkles } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+
+const technologies = ['React 19', 'TypeScript', 'Tailwind CSS 4', 'shadcn/ui']
 
 function App() {
-  const [count, setCount] = useState(0)
+  const scrollToStack = () => {
+    document.getElementById('stack')?.scrollIntoView({ behavior: 'smooth' })
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+    <div className="min-h-screen overflow-hidden bg-background text-foreground">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6 sm:px-10">
+        <a href="/" className="flex items-center gap-3 font-semibold tracking-tight">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <Layers3 aria-hidden="true" className="size-5" />
+          </span>
+          <span>starter<span className="text-primary">.ui</span></span>
+        </a>
+        <a
+          href="https://ui.shadcn.com/docs"
+          target="_blank"
+          rel="noreferrer"
+          className="hidden items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground sm:flex"
         >
-          Count is {count}
-        </button>
-      </section>
+          shadcn dokumentacija
+          <ArrowUpRight aria-hidden="true" className="size-4" />
+        </a>
+      </header>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      <main className="mx-auto flex min-h-[calc(100svh-88px)] w-full max-w-6xl flex-col items-center justify-center px-6 pb-20 pt-12 text-center sm:px-10">
+        <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm text-muted-foreground shadow-sm">
+          <Sparkles aria-hidden="true" className="size-4 text-primary" />
+          Tvoj novi React projekat
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-foreground sm:text-6xl sm:leading-[1.08]">
+          Ideja zaslužuje
+          <span className="block text-primary">dobar početak.</span>
+        </h1>
+        <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
+          Sve što ti treba za izgradnju modernog interfejsa — brzo, tipizirano i
+          spremno za prilagođavanje.
+        </p>
+
+        <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row">
+          <Button size="lg" onClick={scrollToStack}>
+            Pogledaj tehnologije
+            <ArrowDown aria-hidden="true" className="size-4" />
+          </Button>
+          <a
+            href="https://ui.shadcn.com/docs"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-11 items-center gap-1.5 rounded-lg px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Otvori shadcn docs
+            <ArrowUpRight aria-hidden="true" className="size-4" />
+          </a>
+        </div>
+
+        <section
+          id="stack"
+          aria-label="Tehnologije projekta"
+          className="mt-20 w-full max-w-2xl scroll-mt-8"
+        >
+          <p className="mb-4 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+            Tvoj tehnološki stack
+          </p>
+          <ul className="flex flex-wrap justify-center gap-2">
+            {technologies.map((technology) => (
+              <li
+                key={technology}
+                className="rounded-full border border-border bg-card px-4 py-2 text-sm text-card-foreground shadow-sm"
+              >
+                {technology}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+    </div>
   )
 }
 
