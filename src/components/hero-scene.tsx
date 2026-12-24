@@ -115,15 +115,15 @@ function GlassSurface({ isDark }: GlassSurfaceProps) {
   const uniforms = useMemo(
     () => ({
       uDeepColor: {
-        value: new Color(isDark ? '#18334a' : '#172554'),
+        value: new Color(isDark ? '#12394f' : '#0f172a'),
       },
       uLandColor: {
-        value: new Color(isDark ? '#c4b5fd' : '#164e63'),
+        value: new Color(isDark ? '#c4b5fd' : '#0f766e'),
       },
       uRimColor: {
-        value: new Color(isDark ? '#67e8f9' : '#4f46e5'),
+        value: new Color(isDark ? '#67e8f9' : '#3730a3'),
       },
-      uOpacity: { value: isDark ? 0.2 : 0.32 },
+      uOpacity: { value: isDark ? 0.3 : 0.46 },
     }),
     [isDark],
   )
