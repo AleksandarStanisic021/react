@@ -131,7 +131,7 @@ function GlassSurface({ isDark, palette }: GlassSurfaceProps) {
           palette === 'ocean'
             ? isDark
               ? '#4ade80'
-              : '#15803d'
+              : '#166534'
             : isDark
               ? '#fed7aa'
               : '#f97316',
@@ -150,7 +150,7 @@ function GlassSurface({ isDark, palette }: GlassSurfaceProps) {
       },
       uOpacity: {
         value: palette === 'ocean'
-          ? isDark ? 0.34 : 0.42
+          ? isDark ? 0.34 : 0.8
           : isDark ? 0.78 : 0.88,
       },
     }),
