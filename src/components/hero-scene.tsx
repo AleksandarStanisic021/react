@@ -115,7 +115,7 @@ function GlassSurface({ isDark }: GlassSurfaceProps) {
   const uniforms = useMemo(
     () => ({
       uDeepColor: {
-        value: new Color(isDark ? '#12394f' : '#0f172a'),
+        value: new Color(isDark ? '#12394f' : '#020617'),
       },
       uLandColor: {
         value: new Color(isDark ? '#c4b5fd' : '#0f766e'),
@@ -123,7 +123,7 @@ function GlassSurface({ isDark }: GlassSurfaceProps) {
       uRimColor: {
         value: new Color(isDark ? '#67e8f9' : '#3730a3'),
       },
-      uOpacity: { value: isDark ? 0.4 : 0.66 },
+      uOpacity: { value: isDark ? 0.4 : 0.9 },
     }),
     [isDark],
   )
@@ -180,7 +180,7 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
 
   const planetColor = isDark ? '#a5b4fc' : '#312e81'
   const satelliteColor = isDark ? '#a5f3fc' : '#155e75'
-  const glowOpacity = isDark ? 0.2 : 0.1
+  const glowOpacity = isDark ? 0.16 : 0.04
   const orbitOpacity = isDark ? 0.66 : 0.76
 
   return (
