@@ -86,13 +86,15 @@ void main() {
     72.0
   );
 
-  vec3 color = mix(uDeepColor, uLandColor, land * 0.72);
+  vec3 color = mix(uDeepColor, uLandColor, land);
   color += uLandColor * coast * 0.28;
   color += uRimColor * (fresnel * 1.2 + grid);
   color += vec3(1.0) * highlight * 0.8;
 
   float alpha = clamp(uOpacity + fresnel * 0.58 + grid * 0.3, 0.0, 0.92);
   gl_FragColor = vec4(color, alpha);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
 }
 `
 
@@ -150,7 +152,7 @@ function GlassSurface({ isDark, palette }: GlassSurfaceProps) {
       },
       uOpacity: {
         value: palette === 'ocean'
-          ? isDark ? 0.34 : 0.8
+          ? isDark ? 0.34 : 0.84
           : isDark ? 0.78 : 0.88,
       },
     }),
