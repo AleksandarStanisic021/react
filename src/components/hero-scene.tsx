@@ -72,7 +72,7 @@ void main() {
   float facing = max(dot(normal, viewDirection), 0.0);
   float fresnel = pow(1.0 - facing, 3.0);
 
-  float terrain = continents(normalize(vWorldDirection) * 4.2);
+  float terrain = continents(normalize(vWorldDirection) * 3.0);
   float land = smoothstep(0.49, 0.55, terrain);
   float coast = 1.0 - smoothstep(0.012, 0.065, abs(terrain - 0.52));
 
@@ -122,7 +122,7 @@ function GlassSurface({ isDark, palette }: GlassSurfaceProps) {
           palette === 'ocean'
             ? isDark
               ? '#0284c7'
-              : '#075985'
+              : '#003b6f'
             : isDark
               ? '#c2410c'
               : '#7c2d12',
@@ -133,7 +133,7 @@ function GlassSurface({ isDark, palette }: GlassSurfaceProps) {
           palette === 'ocean'
             ? isDark
               ? '#4ade80'
-              : '#166534'
+              : '#006b35'
             : isDark
               ? '#fed7aa'
               : '#f97316',
