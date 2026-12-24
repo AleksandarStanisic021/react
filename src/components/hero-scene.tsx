@@ -1,18 +1,142 @@
 import { useMemo, useRef } from 'react'
 import type { RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { AdditiveBlending } from 'three'
+import { AdditiveBlending, Color } from 'three'
 import type { Group, Mesh } from 'three'
+
+const glassVertexShader = `
+varying vec3 vViewNormal;
+varying vec3 vViewPosition;
+varying vec3 vWorldDirection;
+varying vec2 vUv;
+
+void main() {
+  vUv = uv;
+  vViewNormal = normalize(normalMatrix * normal);
+  vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+  vViewPosition = -viewPosition.xyz;
+  vWorldDirection = normalize(mat3(modelMatrix) * normal);
+  gl_Position = projectionMatrix * viewPosition;
+}
+`
+
+const glassFragmentShader = `
+uniform vec3 uDeepColor;
+uniform vec3 uLandColor;
+uniform vec3 uRimColor;
+uniform float uOpacity;
+varying vec3 vViewNormal;
+varying vec3 vViewPosition;
+varying vec3 vWorldDirection;
+varying vec2 vUv;
+
+float hash(vec3 p) {
+  p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
+  p *= 17.0;
+  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float noise(vec3 p) {
+  vec3 cell = floor(p);
+  vec3 local = fract(p);
+  local = local * local * (3.0 - 2.0 * local);
+  return mix(
+    mix(
+      mix(hash(cell), hash(cell + vec3(1.0, 0.0, 0.0)), local.x),
+      mix(hash(cell + vec3(0.0, 1.0, 0.0)), hash(cell + vec3(1.0, 1.0, 0.0)), local.x),
+      local.y
+    ),
+    mix(
+      mix(hash(cell + vec3(0.0, 0.0, 1.0)), hash(cell + vec3(1.0, 0.0, 1.0)), local.x),
+      mix(hash(cell + vec3(0.0, 1.0, 1.0)), hash(cell + vec3(1.0, 1.0, 1.0)), local.x),
+      local.y
+    ),
+    local.z
+  );
+}
+
+float continents(vec3 p) {
+  float value = 0.0;
+  float amplitude = 0.55;
+  for (int octave = 0; octave < 4; octave++) {
+    value += noise(p) * amplitude;
+    p = p * 2.03 + vec3(7.1, 11.7, 5.3);
+    amplitude *= 0.5;
+  }
+  return value / 1.0;
+}
+
+void main() {
+  vec3 normal = normalize(vViewNormal);
+  vec3 viewDirection = normalize(vViewPosition);
+  float facing = max(dot(normal, viewDirection), 0.0);
+  float fresnel = pow(1.0 - facing, 3.0);
+
+  float terrain = continents(normalize(vWorldDirection) * 4.2);
+  float land = smoothstep(0.49, 0.55, terrain);
+  float coast = 1.0 - smoothstep(0.012, 0.065, abs(terrain - 0.52));
+
+  float latitude = 1.0 - smoothstep(0.008, 0.02, abs(fract(vUv.y * 16.0) - 0.5));
+  float longitude = 1.0 - smoothstep(0.006, 0.016, abs(fract(vUv.x * 24.0) - 0.5));
+  float grid = max(latitude, longitude) * 0.18;
+
+  vec3 lightDirection = normalize(vec3(-0.6, 0.8, 1.0));
+  float highlight = pow(
+    max(dot(reflect(-lightDirection, normal), viewDirection), 0.0),
+    72.0
+  );
+
+  vec3 color = mix(uDeepColor, uLandColor, land * 0.72);
+  color += uLandColor * coast * 0.28;
+  color += uRimColor * (fresnel * 1.2 + grid);
+  color += vec3(1.0) * highlight * 0.8;
+
+  float alpha = clamp(uOpacity + fresnel * 0.58 + grid * 0.3, 0.0, 0.92);
+  gl_FragColor = vec4(color, alpha);
+}
+`
 
 type PointerPosition = {
   x: number
   y: number
 }
 
+type GlassSurfaceProps = {
+  isDark: boolean
+}
+
 type HeroSceneProps = {
   pointer: RefObject<PointerPosition>
   reducedMotion: boolean
   isDark: boolean
+}
+
+function GlassSurface({ isDark }: GlassSurfaceProps) {
+  const uniforms = useMemo(
+    () => ({
+      uDeepColor: {
+        value: new Color(isDark ? '#18334a' : '#172554'),
+      },
+      uLandColor: {
+        value: new Color(isDark ? '#c4b5fd' : '#164e63'),
+      },
+      uRimColor: {
+        value: new Color(isDark ? '#67e8f9' : '#4f46e5'),
+      },
+      uOpacity: { value: isDark ? 0.2 : 0.32 },
+    }),
+    [isDark],
+  )
+
+  return (
+    <shaderMaterial
+      uniforms={uniforms}
+      vertexShader={glassVertexShader}
+      fragmentShader={glassFragmentShader}
+      transparent
+      depthWrite={false}
+    />
+  )
 }
 
 function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
@@ -55,9 +179,7 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
   })
 
   const planetColor = isDark ? '#a5b4fc' : '#312e81'
-  const planetEmissive = isDark ? '#6366f1' : '#1e1b4b'
   const satelliteColor = isDark ? '#a5f3fc' : '#155e75'
-  const satelliteEmissive = isDark ? '#67e8f9' : '#164e63'
   const glowOpacity = isDark ? 0.2 : 0.1
   const orbitOpacity = isDark ? 0.66 : 0.76
 
@@ -88,13 +210,7 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
         </mesh>
         <mesh ref={planet}>
           <sphereGeometry args={[0.72, 40, 40]} />
-          <meshStandardMaterial
-            color={planetColor}
-            emissive={planetEmissive}
-            emissiveIntensity={isDark ? 0.95 : 0.42}
-            metalness={0.55}
-            roughness={0.3}
-          />
+          <GlassSurface isDark={isDark} />
         </mesh>
 
         <mesh rotation={[0.9, 0.3, 0.15]}>
@@ -121,23 +237,11 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
         <group ref={satellites}>
           <mesh position={[1.46, 0.38, 0.1]}>
             <sphereGeometry args={[0.19, 24, 24]} />
-            <meshStandardMaterial
-              color={satelliteColor}
-              emissive={satelliteEmissive}
-              emissiveIntensity={isDark ? 1.7 : 0.55}
-              metalness={0.45}
-              roughness={0.28}
-            />
+            <GlassSurface isDark={isDark} />
           </mesh>
           <mesh position={[-1.32, -0.5, 0.15]}>
             <sphereGeometry args={[0.11, 20, 20]} />
-            <meshStandardMaterial
-              color={planetColor}
-              emissive={planetEmissive}
-              emissiveIntensity={isDark ? 1.4 : 0.48}
-              metalness={0.5}
-              roughness={0.25}
-            />
+            <GlassSurface isDark={isDark} />
           </mesh>
         </group>
 
