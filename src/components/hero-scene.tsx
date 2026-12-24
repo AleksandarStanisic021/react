@@ -49,13 +49,13 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
       (targetRotationX - scene.current.rotation.x) * easing
     scene.current.rotation.y +=
       (targetRotationY - scene.current.rotation.y) * easing
-    scene.current.position.y = Math.sin(time * 0.5) * 0.08
+    scene.current.position.y = -0.55 + Math.sin(time * 0.5) * 0.08
     if (planet.current) planet.current.rotation.y += delta * 0.35
     if (satellites.current) satellites.current.rotation.y += delta * 0.24
   })
 
-  const planetColor = isDark ? '#c4b5fd' : '#312e81'
-  const planetEmissive = isDark ? '#a78bfa' : '#1e1b4b'
+  const planetColor = isDark ? '#a5b4fc' : '#312e81'
+  const planetEmissive = isDark ? '#6366f1' : '#1e1b4b'
   const satelliteColor = isDark ? '#a5f3fc' : '#155e75'
   const satelliteEmissive = isDark ? '#67e8f9' : '#164e63'
   const glowOpacity = isDark ? 0.2 : 0.1
@@ -66,16 +66,16 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
       <ambientLight intensity={isDark ? 0.85 : 0.65} />
       <pointLight
         color={isDark ? '#c4b5fd' : '#6366f1'}
-        intensity={isDark ? 22 : 14}
+        intensity={isDark ? 12 : 8}
         position={[2, 2, 3]}
       />
       <pointLight
         color={isDark ? '#67e8f9' : '#0891b2'}
-        intensity={isDark ? 16 : 10}
+        intensity={isDark ? 9 : 6}
         position={[-2, -1, 2]}
       />
 
-      <group ref={scene}>
+      <group ref={scene} position={[0, -0.55, 0]} scale={0.82}>
         <mesh scale={1.2}>
           <sphereGeometry args={[0.72, 40, 40]} />
           <meshBasicMaterial
@@ -91,7 +91,7 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
           <meshStandardMaterial
             color={planetColor}
             emissive={planetEmissive}
-            emissiveIntensity={isDark ? 1.35 : 0.42}
+            emissiveIntensity={isDark ? 0.95 : 0.42}
             metalness={0.55}
             roughness={0.3}
           />
