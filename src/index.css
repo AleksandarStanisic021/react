@@ -107,8 +107,121 @@ body {
   mask-image: radial-gradient(ellipse at center, #000 18%, transparent 72%);
 }
 
+.hero-effects::before,
+.hero-effects::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero-effects::before {
+  inset: 8% 5% 15%;
+  background:
+    radial-gradient(ellipse at 50% 42%, color-mix(in oklch, var(--primary) 18%, transparent), transparent 58%),
+    radial-gradient(ellipse at 18% 72%, color-mix(in oklch, #22d3ee 9%, transparent), transparent 42%);
+  filter: blur(28px);
+  animation: aurora-drift 12s ease-in-out infinite alternate;
+}
+
+.hero-effects::after {
+  inset: 0;
+  background-image: linear-gradient(color-mix(in oklch, var(--foreground) 4%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklch, var(--foreground) 4%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 4%, transparent 74%);
+  mask-image: radial-gradient(ellipse at center, #000 4%, transparent 74%);
+  opacity: 0.42;
+}
+
+.brand-mark {
+  box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 30%, transparent);
+  animation: mark-pulse 3.5s ease-out infinite;
+}
+
+.hero-badge,
+.hero-title,
+.hero-title + p,
+.hero-title ~ div,
+.hero-title ~ section {
+  animation: rise-in 700ms both;
+}
+
+.hero-title {
+  animation-delay: 100ms;
+}
+
+.hero-title + p {
+  animation-delay: 190ms;
+}
+
+.hero-title ~ div {
+  animation-delay: 280ms;
+}
+
+.hero-title ~ section {
+  animation-delay: 380ms;
+}
+
+.hero-title span {
+  background: linear-gradient(105deg, var(--primary) 15%, #a78bfa 48%, #22d3ee 82%, var(--primary));
+  background-size: 220% auto;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradient-flow 7s linear infinite;
+}
+
+.hero-badge {
+  animation-delay: 30ms;
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+
+.hero-badge:hover {
+  border-color: color-mix(in oklch, var(--primary) 45%, var(--border));
+  box-shadow: 0 8px 28px color-mix(in oklch, var(--primary) 12%, transparent);
+  transform: translateY(-2px);
+}
+
+.hero-cta {
+  box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 30%, transparent);
+  transition: box-shadow 200ms ease, transform 200ms ease;
+}
+
+.hero-cta:hover {
+  box-shadow: 0 8px 26px color-mix(in oklch, var(--primary) 32%, transparent);
+  transform: translateY(-2px);
+}
+
+.stack-chip {
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.stack-chip:hover {
+  border-color: color-mix(in oklch, var(--primary) 50%, var(--border));
+  box-shadow: 0 8px 20px color-mix(in oklch, var(--primary) 11%, transparent);
+  transform: translateY(-3px);
+}
+
 :root:not(.dark) .hero-scene-canvas {
   opacity: 0.3;
+}
+
+@keyframes aurora-drift {
+  from { transform: translate3d(-1.5%, 1%, 0) scale(0.96); }
+  to { transform: translate3d(1.5%, -1%, 0) scale(1.04); }
+}
+
+@keyframes mark-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 0%, transparent); }
+  50% { box-shadow: 0 0 24px 2px color-mix(in oklch, var(--primary) 22%, transparent); }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gradient-flow {
+  to { background-position: 220% center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -116,5 +229,8 @@ body {
   *::before,
   *::after {
     scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -28,7 +28,7 @@ function App() {
     <div className="min-h-screen overflow-hidden bg-background text-foreground">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6 sm:px-10">
         <a href="/" className="flex items-center gap-3 font-semibold tracking-tight">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+          <span className="brand-mark flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <Layers3 aria-hidden="true" className="size-5" />
           </span>
           <span>starter<span className="text-primary">.ui</span></span>
@@ -59,7 +59,7 @@ function App() {
       </header>
 
       <main
-        className="relative isolate mx-auto flex min-h-[calc(100svh-88px)] w-full max-w-6xl flex-col items-center justify-center px-6 pb-20 pt-12 text-center sm:px-10"
+        className="hero-effects relative isolate mx-auto flex min-h-[calc(100svh-88px)] w-full max-w-6xl flex-col items-center justify-center px-6 pb-20 pt-12 text-center sm:px-10"
         onPointerMove={(event) => {
           const bounds = event.currentTarget.getBoundingClientRect()
           pointer.current.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1
@@ -76,12 +76,12 @@ function App() {
           <HeroCanvas pointer={pointer} />
         </Suspense>
 
-        <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm text-muted-foreground shadow-sm">
+        <div         className="hero-badge mb-7 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm text-muted-foreground shadow-sm">
           <Sparkles aria-hidden="true" className="size-4 text-primary" />
           Tvoj novi React projekat
         </div>
 
-        <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-foreground sm:text-6xl sm:leading-[1.08]">
+        <h1 className="hero-title max-w-3xl text-4xl font-semibold tracking-tight text-foreground sm:text-6xl sm:leading-[1.08]">
           Ideja zaslužuje
           <span className="block text-primary">dobar početak.</span>
         </h1>
@@ -91,7 +91,7 @@ function App() {
         </p>
 
         <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row">
-          <Button size="lg" onClick={scrollToStack}>
+          <Button size="lg" className="hero-cta" onClick={scrollToStack}>
             Pogledaj tehnologije
             <ArrowDown aria-hidden="true" className="size-4" />
           </Button>
@@ -118,7 +118,7 @@ function App() {
             {technologies.map((technology) => (
               <li
                 key={technology}
-                className="rounded-full border border-border bg-card px-4 py-2 text-sm text-card-foreground shadow-sm"
+                className="stack-chip rounded-full border border-border bg-card px-4 py-2 text-sm text-card-foreground shadow-sm"
               >
                 {technology}
               </li>
