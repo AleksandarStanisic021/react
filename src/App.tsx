@@ -73,7 +73,7 @@ function App() {
         <Suspense
           fallback={<div aria-hidden="true" className="hero-scene-canvas" />}
         >
-          <HeroCanvas pointer={pointer} />
+          <HeroCanvas pointer={pointer} isDark={isDark} />
         </Suspense>
 
         <div         className="hero-badge mb-7 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm text-muted-foreground shadow-sm">
