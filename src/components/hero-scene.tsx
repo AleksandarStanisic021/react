@@ -75,7 +75,7 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
         position={[-2, -1, 2]}
       />
 
-      <group ref={scene} position={[0, -0.55, 0]} scale={0.82}>
+      <group ref={scene} position={[0.7, -0.55, 0]} scale={0.82}>
         <mesh scale={1.2}>
           <sphereGeometry args={[0.72, 40, 40]} />
           <meshBasicMaterial
