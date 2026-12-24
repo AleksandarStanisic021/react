@@ -152,7 +152,7 @@ function GlassSurface({ isDark, palette }: GlassSurfaceProps) {
       },
       uOpacity: {
         value: palette === 'ocean'
-          ? isDark ? 0.34 : 0.84
+          ? isDark ? 0.3 : 0.78
           : isDark ? 0.78 : 0.88,
       },
     }),
@@ -243,7 +243,6 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
           <sphereGeometry args={[0.72, 40, 40]} />
           <GlassSurface palette="ocean" isDark={isDark} />
         </mesh>
-
         <mesh rotation={[0.9, 0.3, 0.15]}>
           <torusGeometry args={[1.22, 0.009, 8, 160]} />
           <meshBasicMaterial color={planetColor} transparent opacity={orbitOpacity} />
@@ -270,7 +269,7 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
             <sphereGeometry args={[0.19, 24, 24]} />
             <GlassSurface palette="ember" isDark={isDark} />
           </mesh>
-          <mesh position={[-1.32, -0.5, 0.15]}>
+          <mesh position={[-0.24, 0.12, -0.45]}>
             <sphereGeometry args={[0.11, 20, 20]} />
             <GlassSurface palette="ember" isDark={isDark} />
           </mesh>
