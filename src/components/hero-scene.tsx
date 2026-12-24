@@ -119,8 +119,8 @@ function GlassSurface({ isDark, palette }: GlassSurfaceProps) {
         value: new Color(
           palette === 'ocean'
             ? isDark
-              ? '#115e59'
-              : '#064e3b'
+              ? '#0284c7'
+              : '#075985'
             : isDark
               ? '#c2410c'
               : '#7c2d12',
@@ -130,8 +130,8 @@ function GlassSurface({ isDark, palette }: GlassSurfaceProps) {
         value: new Color(
           palette === 'ocean'
             ? isDark
-              ? '#99f6e4'
-              : '#0f766e'
+              ? '#4ade80'
+              : '#15803d'
             : isDark
               ? '#fed7aa'
               : '#f97316',
@@ -141,8 +141,8 @@ function GlassSurface({ isDark, palette }: GlassSurfaceProps) {
         value: new Color(
           palette === 'ocean'
             ? isDark
-              ? '#5eead4'
-              : '#0e7490'
+              ? '#7dd3fc'
+              : '#0369a1'
             : isDark
               ? '#fb923c'
               : '#c2410c',
@@ -150,7 +150,7 @@ function GlassSurface({ isDark, palette }: GlassSurfaceProps) {
       },
       uOpacity: {
         value: palette === 'ocean'
-          ? isDark ? 0.62 : 0.9
+          ? isDark ? 0.34 : 0.42
           : isDark ? 0.78 : 0.88,
       },
     }),
@@ -207,7 +207,7 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
     if (satellites.current) satellites.current.rotation.y += delta * 0.24
   })
 
-  const planetColor = isDark ? '#5eead4' : '#0e7490'
+  const planetColor = isDark ? '#7dd3fc' : '#0369a1'
   const satelliteColor = isDark ? '#fb923c' : '#c2410c'
   const glowOpacity = isDark ? 0.16 : 0.04
   const orbitOpacity = isDark ? 0.66 : 0.76
@@ -216,7 +216,7 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
     <>
       <ambientLight intensity={isDark ? 0.85 : 0.65} />
       <pointLight
-        color={isDark ? '#5eead4' : '#0e7490'}
+        color={isDark ? '#7dd3fc' : '#0369a1'}
         intensity={isDark ? 12 : 8}
         position={[2, 2, 3]}
       />
@@ -230,7 +230,7 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
         <mesh scale={1.2}>
           <sphereGeometry args={[0.72, 40, 40]} />
           <meshBasicMaterial
-            color={isDark ? '#5eead4' : '#0e7490'}
+            color={isDark ? '#7dd3fc' : '#0369a1'}
             transparent
             opacity={glowOpacity}
             blending={AdditiveBlending}
@@ -257,7 +257,7 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
         <mesh rotation={[0.2, 1.1, 0.5]}>
           <torusGeometry args={[1.62, 0.004, 8, 160]} />
           <meshBasicMaterial
-            color={isDark ? '#99f6e4' : '#0f766e'}
+            color={isDark ? '#4ade80' : '#15803d'}
             transparent
             opacity={isDark ? 0.42 : 0.55}
           />
@@ -282,7 +282,7 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
             />
           </bufferGeometry>
           <pointsMaterial
-            color={isDark ? '#99f6e4' : '#0e7490'}
+            color={isDark ? '#4ade80' : '#0369a1'}
             size={0.018}
             sizeAttenuation
             transparent
