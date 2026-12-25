@@ -5,10 +5,11 @@ import type { PointerPosition } from '@/components/hero-scene'
 
 type HeroCanvasProps = {
   pointer: { current: PointerPosition }
+  scrollProgress: { current: number }
   isDark: boolean
 }
 
-function HeroCanvas({ pointer, isDark }: HeroCanvasProps) {
+function HeroCanvas({ pointer, scrollProgress, isDark }: HeroCanvasProps) {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
@@ -37,6 +38,7 @@ function HeroCanvas({ pointer, isDark }: HeroCanvasProps) {
     >
       <HeroScene
         pointer={pointer}
+        scrollProgress={scrollProgress}
         reducedMotion={prefersReducedMotion}
         isDark={isDark}
       />

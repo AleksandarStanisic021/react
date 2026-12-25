@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUpRight, Layers3, Moon, Sparkles, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { PointerPosition } from '@/components/hero-scene'
@@ -11,10 +11,28 @@ function App() {
     document.documentElement.classList.contains('dark'),
   )
   const pointer = useRef<PointerPosition>({ x: 0, y: 0 })
+  const scrollProgress = useRef(0)
 
   const scrollToStack = () => {
     document.getElementById('stack')?.scrollIntoView({ behavior: 'smooth' })
   }
+
+  useEffect(() => {
+    const updateScrollProgress = () => {
+      const scrollableHeight =
+        document.documentElement.scrollHeight - window.innerHeight
+      scrollProgress.current =
+        scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0
+    }
+
+    updateScrollProgress()
+    window.addEventListener('scroll', updateScrollProgress, { passive: true })
+    window.addEventListener('resize', updateScrollProgress)
+    return () => {
+      window.removeEventListener('scroll', updateScrollProgress)
+      window.removeEventListener('resize', updateScrollProgress)
+    }
+  }, [])
 
   const toggleTheme = () => {
     const nextIsDark = !isDark
@@ -64,10 +82,14 @@ function App() {
         <Suspense
           fallback={<div aria-hidden="true" className="hero-scene-canvas" />}
         >
-          <HeroCanvas pointer={pointer} isDark={isDark} />
+          <HeroCanvas
+            pointer={pointer}
+            scrollProgress={scrollProgress}
+            isDark={isDark}
+          />
         </Suspense>
 
-        <div className="hero-copy-panel relative z-10 flex w-full max-w-3xl flex-col items-center rounded-[2rem] border border-border/70 bg-card/75 px-5 py-8 shadow-2xl shadow-foreground/5 backdrop-blur-xl sm:px-12 sm:py-10">
+        <div className="hero-copy-panel relative z-10 flex w-full max-w-3xl flex-col items-center rounded-[2rem] border border-border/70 bg-card/45 px-5 py-8 shadow-2xl shadow-foreground/5 backdrop-blur-md sm:px-12 sm:py-10">
           <div className="hero-badge mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-background/80 px-3.5 py-1.5 text-sm font-medium text-muted-foreground shadow-sm">
             <Sparkles aria-hidden="true" className="size-4 text-primary" />
             Starter za React projekte
@@ -102,7 +124,7 @@ function App() {
         <section
           id="stack"
           aria-label="Tehnologije projekta"
-          className="relative z-10 mt-12 w-full max-w-2xl scroll-mt-8 rounded-2xl border border-border/70 bg-card/75 px-5 py-6 shadow-xl shadow-foreground/5 backdrop-blur-xl sm:mt-16 sm:px-8"
+          className="relative z-10 mt-12 w-full max-w-2xl scroll-mt-8 rounded-2xl border border-border/70 bg-card/45 px-5 py-6 shadow-xl shadow-foreground/5 backdrop-blur-md sm:mt-16 sm:px-8"
         >
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             Tehnologije u projektu
