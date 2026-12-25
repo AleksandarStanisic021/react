@@ -260,6 +260,7 @@ function FlyingRocket({
   speed,
   offset,
   bodyColor,
+  pointer,
   reducedMotion,
 }: {
   side: -1 | 1
@@ -267,6 +268,7 @@ function FlyingRocket({
   speed: number
   offset: number
   bodyColor: string
+  pointer: RefObject<PointerPosition>
   reducedMotion: boolean
 }) {
   const rocket = useRef<Group>(null)
@@ -277,12 +279,16 @@ function FlyingRocket({
 
     const time = reducedMotion ? 0 : clock.elapsedTime
     const halfWidth = (size.width / size.height) * 4.1 * 0.5
+    const pointerX = reducedMotion ? 0 : pointer.current.x
+    const pointerY = reducedMotion ? 0 : pointer.current.y
     rocket.current.position.set(
-      side * halfWidth * lane + Math.sin(time * 0.45 + offset) * 0.08,
-      -2.6 + ((time * speed + offset) % 5.2),
+      side * halfWidth * lane +
+        Math.sin(time * 0.45 + offset) * 0.08 +
+        pointerX * 0.18,
+      -2.6 + ((time * speed + offset) % 5.2) + pointerY * 0.12,
       -1.7,
     )
-    rocket.current.rotation.z = -side * 0.12
+    rocket.current.rotation.z = -side * 0.12 + pointerX * 0.16
     if (flame.current && !reducedMotion) {
       flame.current.scale.y = 0.75 + Math.sin(time * 18 + offset) * 0.18
     }
@@ -320,9 +326,11 @@ function FlyingRocket({
 
 function Astronaut({
   path,
+  pointer,
   reducedMotion,
 }: {
   path: AstronautPath
+  pointer: RefObject<PointerPosition>
   reducedMotion: boolean
 }) {
   const astronaut = useRef<Group>(null)
@@ -333,16 +341,20 @@ function Astronaut({
     const time = reducedMotion ? 0 : clock.elapsedTime
     const phase = time * path.speed + path.phase
     const halfViewportWidth = (size.width / size.height) * 4.1 * 0.5
+    const pointerX = reducedMotion ? 0 : pointer.current.x
+    const pointerY = reducedMotion ? 0 : pointer.current.y
 
     astronaut.current.position.set(
-      path.side * halfViewportWidth * path.lane + Math.cos(phase) * 0.12,
-      Math.sin(phase) * 1.9,
+      path.side * halfViewportWidth * path.lane +
+        Math.cos(phase) * 0.12 +
+        pointerX * 0.24,
+      Math.sin(phase) * 1.9 + pointerY * 0.2,
       path.depth,
     )
     astronaut.current.rotation.set(
-      Math.sin(phase * 1.2) * 0.18,
-      Math.cos(phase) * 0.35,
-      Math.sin(phase * 0.8) * 0.42,
+      Math.sin(phase * 1.2) * 0.18 + pointerY * 0.14,
+      Math.cos(phase) * 0.35 + pointerX * 0.2,
+      Math.sin(phase * 0.8) * 0.42 + pointerX * 0.18,
     )
     astronaut.current.scale.setScalar(path.scale)
   })
@@ -671,6 +683,7 @@ function HeroScene({
         speed={0.42}
         offset={0.45}
         bodyColor="#bae6fd"
+        pointer={pointer}
         reducedMotion={reducedMotion}
       />
       <FlyingRocket
@@ -679,6 +692,7 @@ function HeroScene({
         speed={0.36}
         offset={2.55}
         bodyColor="#ddd6fe"
+        pointer={pointer}
         reducedMotion={reducedMotion}
       />
       <FlyingRocket
@@ -687,10 +701,16 @@ function HeroScene({
         speed={0.48}
         offset={4.45}
         bodyColor="#a7f3d0"
+        pointer={pointer}
         reducedMotion={reducedMotion}
       />
       {astronautPaths.map((path) => (
-        <Astronaut key={path.id} path={path} reducedMotion={reducedMotion} />
+        <Astronaut
+          key={path.id}
+          path={path}
+          pointer={pointer}
+          reducedMotion={reducedMotion}
+        />
       ))}
       <ambientLight intensity={isDark ? 0.85 : 0.65} />
       <pointLight
