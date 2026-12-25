@@ -281,17 +281,20 @@ function FlyingRocket({
     const halfWidth = (size.width / size.height) * 4.1 * 0.5
     const pointerX = reducedMotion ? 0 : pointer.current.x
     const pointerY = reducedMotion ? 0 : pointer.current.y
+    const drift = time * (0.36 + speed * 0.4) + offset
     rocket.current.position.set(
       side * halfWidth * lane +
-        Math.sin(time * 0.45 + offset) * 0.08 +
+        Math.sin(drift) * 0.08 +
         pointerX * 0.18,
       -2.6 + ((time * speed + offset) % 5.2) + pointerY * 0.12,
       -1.7,
     )
     rocket.current.rotation.set(
-      Math.sin(time * 0.65 + offset) * 0.18 + pointerY * 0.12,
-      time * 0.55 + offset + pointerX * 0.18,
-      -side * 0.12 + Math.sin(time * 0.8 + offset) * 0.18 + pointerX * 0.16,
+      Math.sin(time * (0.55 + speed * 1.4) + offset) * 0.18 + pointerY * 0.12,
+      time * (0.35 + speed * 1.2) + offset + pointerX * 0.18,
+      -side * 0.12 +
+        Math.sin(time * (0.75 + speed * 1.6) + offset * 1.1) * 0.18 +
+        pointerX * 0.16,
     )
     if (flame.current && !reducedMotion) {
       flame.current.scale.y = 0.75 + Math.sin(time * 18 + offset) * 0.18
@@ -343,22 +346,28 @@ function Astronaut({
     if (!astronaut.current) return
 
     const time = reducedMotion ? 0 : clock.elapsedTime
-    const phase = time * path.speed + path.phase
     const halfViewportWidth = (size.width / size.height) * 4.1 * 0.5
     const pointerX = reducedMotion ? 0 : pointer.current.x
     const pointerY = reducedMotion ? 0 : pointer.current.y
+    const drift = time * path.speed + path.phase
+    const sway = time * (path.speed * 1.37 + 0.11) + path.phase * 1.7
 
     astronaut.current.position.set(
       path.side * halfViewportWidth * path.lane +
-        Math.cos(phase) * 0.12 +
+        Math.cos(drift) * 0.12 +
+        Math.sin(sway) * 0.08 +
         pointerX * 0.24,
-      Math.sin(phase) * 1.9 + pointerY * 0.2,
-      path.depth,
+      Math.sin(drift) * 1.9 +
+        Math.cos(time * (path.speed * 0.83 + 0.13) + path.phase * 1.3) * 0.32 +
+        pointerY * 0.2,
+      path.depth + Math.sin(time * (path.speed * 0.61 + 0.17) + path.phase) * 0.12,
     )
     astronaut.current.rotation.set(
-      Math.sin(time * 0.72 + path.phase) * 0.48 + pointerY * 0.14,
-      time * 0.42 + path.phase + pointerX * 0.2,
-      Math.sin(time * 0.58 + path.phase) * 0.58 + pointerX * 0.18,
+      Math.sin(time * (path.speed * 2.7 + 0.37) + path.phase) * 0.48 +
+        pointerY * 0.14,
+      time * (path.speed * 1.2 + 0.12) + path.phase + pointerX * 0.2,
+      Math.sin(time * (path.speed * 2.1 + 0.25) + path.phase * 1.4) * 0.58 +
+        pointerX * 0.18,
     )
     astronaut.current.scale.setScalar(path.scale)
   })
