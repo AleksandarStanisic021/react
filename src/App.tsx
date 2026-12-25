@@ -77,9 +77,8 @@ function App() {
       <main
         className="hero-effects relative isolate mx-auto flex min-h-[calc(100svh-88px)] w-full max-w-6xl flex-col items-center justify-center px-6 pb-20 pt-12 text-center sm:px-10"
         onPointerMove={(event) => {
-          const bounds = event.currentTarget.getBoundingClientRect()
-          pointer.current.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1
-          pointer.current.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1
+          pointer.current.x = (event.clientX / window.innerWidth) * 2 - 1
+          pointer.current.y = 1 - (event.clientY / window.innerHeight) * 2
         }}
         onPointerLeave={() => {
           pointer.current.x = 0

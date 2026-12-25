@@ -25,6 +25,7 @@ type AstronautPath = {
 }
 
 const flightColors = ['#67e8f9', '#a3e635', '#fb923c', '#c4b5fd']
+const cameraHalfFovTangent = Math.tan((42 * Math.PI) / 360)
 const astronautPaths: AstronautPath[] = [
   { id: 0, side: -1, lane: 0.94, speed: 0.2, phase: 0, depth: 0.2, scale: 0.8, suitColor: '#fb7185' },
   { id: 1, side: 1, lane: 0.92, speed: 0.24, phase: 1.4, depth: -0.25, scale: 0.92, suitColor: '#38bdf8' },
@@ -272,6 +273,7 @@ function FlyingRocket({
   reducedMotion: boolean
 }) {
   const rocket = useRef<Group>(null)
+  const rocketBody = useRef<Group>(null)
   const flame = useRef<Mesh>(null)
 
   useFrame(({ clock, size }) => {
@@ -282,20 +284,31 @@ function FlyingRocket({
     const pointerX = reducedMotion ? 0 : pointer.current.x
     const pointerY = reducedMotion ? 0 : pointer.current.y
     const drift = time * (0.36 + speed * 0.4) + offset
+    const baseX = side * halfWidth * lane + Math.sin(drift) * 0.08
+    const baseY = -2.6 + ((time * speed + offset) % 5.2)
+    const mouseHalfHeight = cameraHalfFovTangent * (5.4 + 1.7)
+    const mouseX =
+      pointer.current.x * mouseHalfHeight * (size.width / size.height)
+    const mouseY = pointer.current.y * mouseHalfHeight
+    const attraction = reducedMotion ? 0 : 0.24
+
     rocket.current.position.set(
-      side * halfWidth * lane +
-        Math.sin(drift) * 0.08 +
-        pointerX * 0.18,
-      -2.6 + ((time * speed + offset) % 5.2) + pointerY * 0.12,
+      baseX + (mouseX - baseX) * attraction,
+      baseY + (mouseY - baseY) * attraction,
       -1.7,
     )
     rocket.current.rotation.set(
-      Math.sin(time * (0.55 + speed * 1.4) + offset) * 0.18 + pointerY * 0.12,
-      time * (0.35 + speed * 1.2) + offset + pointerX * 0.18,
-      -side * 0.12 +
-        Math.sin(time * (0.75 + speed * 1.6) + offset * 1.1) * 0.18 +
-        pointerX * 0.16,
+      pointerY * 0.08,
+      pointerX * 0.08,
+      -side * 0.12 + Math.sin(drift) * 0.1,
     )
+    if (rocketBody.current) {
+      rocketBody.current.rotation.set(
+        Math.sin(time * (0.42 + speed) + offset) * 0.28,
+        time * (0.7 + speed * 0.6) + offset,
+        Math.sin(time * (0.68 + speed) + offset * 1.1) * 0.32,
+      )
+    }
     if (flame.current && !reducedMotion) {
       flame.current.scale.y = 0.75 + Math.sin(time * 18 + offset) * 0.18
     }
@@ -303,6 +316,7 @@ function FlyingRocket({
 
   return (
     <group ref={rocket}>
+      <group ref={rocketBody}>
       <mesh position={[0, 0, 0]}>
         <cylinderGeometry args={[0.025, 0.032, 0.14, 8]} />
         <meshStandardMaterial color={bodyColor} metalness={0.45} roughness={0.3} />
@@ -327,6 +341,7 @@ function FlyingRocket({
         <coneGeometry args={[0.014, 0.16, 8]} />
         <meshBasicMaterial color="#fb923c" transparent opacity={0.48} />
       </mesh>
+      </group>
     </group>
   )
 }
