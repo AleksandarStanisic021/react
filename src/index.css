@@ -98,6 +98,10 @@ body {
   opacity: 0.9;
 }
 
+.hero-scene-canvas canvas {
+  pointer-events: none !important;
+}
+
 .hero-effects::before,
 .hero-effects::after {
   content: '';

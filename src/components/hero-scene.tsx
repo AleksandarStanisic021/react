@@ -48,13 +48,15 @@ void main() {
   );
   float detail = sin(point.y * 31.0 - point.x * 8.0 + uTime * 0.9);
   float field = swell * 0.55 + ripple * 0.3 + detail * 0.15;
-  float crest = smoothstep(0.36, 0.92, field);
+  float crest = smoothstep(0.15, 0.8, field);
+  float foam = 1.0 - smoothstep(0.0, 0.12, abs(field - 0.65));
   float glint = pow(max(field, 0.0), 4.0);
 
   vec3 deepColor = mix(vec3(0.02, 0.34, 0.45), vec3(0.01, 0.08, 0.15), uDark);
-  vec3 crestColor = mix(vec3(0.2, 0.78, 0.82), vec3(0.12, 0.7, 0.82), uDark);
-  vec3 color = mix(deepColor, crestColor, clamp(crest * 0.82 + glint * 0.28, 0.0, 1.0));
-  float alpha = mix(0.025, 0.1, uDark) + crest * mix(0.12, 0.25, uDark) + glint * 0.08;
+  vec3 crestColor = mix(vec3(0.2, 0.78, 0.82), vec3(0.16, 0.8, 0.92), uDark);
+  float highlight = clamp(crest * 0.5 + foam * 0.65 + glint * 0.28, 0.0, 1.0);
+  vec3 color = mix(deepColor, crestColor, highlight);
+  float alpha = mix(0.025, 0.08, uDark) + highlight * mix(0.16, 0.38, uDark);
 
   gl_FragColor = vec4(color, alpha);
 }
@@ -226,6 +228,70 @@ function OceanWaves({
         depthWrite={false}
       />
     </mesh>
+  )
+}
+
+function FlyingRocket({
+  side,
+  lane,
+  speed,
+  offset,
+  bodyColor,
+  reducedMotion,
+}: {
+  side: -1 | 1
+  lane: number
+  speed: number
+  offset: number
+  bodyColor: string
+  reducedMotion: boolean
+}) {
+  const rocket = useRef<Group>(null)
+  const flame = useRef<Mesh>(null)
+
+  useFrame(({ clock, size }) => {
+    if (!rocket.current) return
+
+    const time = reducedMotion ? 0 : clock.elapsedTime
+    const halfWidth = (size.width / size.height) * 4.1 * 0.5
+    rocket.current.position.set(
+      side * halfWidth * lane + Math.sin(time * 0.45 + offset) * 0.08,
+      -2.6 + ((time * speed + offset) % 5.2),
+      -1.7,
+    )
+    rocket.current.rotation.z = -side * 0.12
+    if (flame.current && !reducedMotion) {
+      flame.current.scale.y = 0.75 + Math.sin(time * 18 + offset) * 0.18
+    }
+  })
+
+  return (
+    <group ref={rocket}>
+      <mesh position={[0, 0, 0]}>
+        <cylinderGeometry args={[0.025, 0.032, 0.14, 8]} />
+        <meshBasicMaterial color={bodyColor} />
+      </mesh>
+      <mesh position={[0, 0.1, 0]}>
+        <coneGeometry args={[0.032, 0.06, 8]} />
+        <meshBasicMaterial color="#fb7185" />
+      </mesh>
+      <mesh position={[-0.025, -0.055, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <coneGeometry args={[0.02, 0.05, 4]} />
+        <meshBasicMaterial color="#38bdf8" />
+      </mesh>
+      <mesh position={[0.025, -0.055, 0]} rotation={[0, 0, -Math.PI / 2]}>
+        <coneGeometry args={[0.02, 0.05, 4]} />
+        <meshBasicMaterial color="#38bdf8" />
+      </mesh>
+      <mesh ref={flame} position={[0, -0.14, 0]}>
+        <coneGeometry args={[0.02, 0.1, 8]} />
+        <meshBasicMaterial color="#facc15" />
+      </mesh>
+      <mesh position={[0, -0.23, -0.01]}>
+        <coneGeometry args={[0.014, 0.16, 8]} />
+        <meshBasicMaterial color="#fb923c" transparent opacity={0.48} />
+      </mesh>
+    </group>
   )
 }
 
@@ -443,6 +509,30 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
   return (
     <>
       <OceanWaves isDark={isDark} reducedMotion={reducedMotion} />
+      <FlyingRocket
+        side={-1}
+        lane={0.7}
+        speed={0.42}
+        offset={0.45}
+        bodyColor="#bae6fd"
+        reducedMotion={reducedMotion}
+      />
+      <FlyingRocket
+        side={1}
+        lane={0.76}
+        speed={0.36}
+        offset={2.55}
+        bodyColor="#ddd6fe"
+        reducedMotion={reducedMotion}
+      />
+      <FlyingRocket
+        side={1}
+        lane={0.9}
+        speed={0.48}
+        offset={4.45}
+        bodyColor="#a7f3d0"
+        reducedMotion={reducedMotion}
+      />
       <ambientLight intensity={isDark ? 0.85 : 0.65} />
       <pointLight
         color={isDark ? '#7dd3fc' : '#0369a1'}
