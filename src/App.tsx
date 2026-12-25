@@ -1,5 +1,12 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUpRight, Layers3, Moon, Sparkles, Sun } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Layers3,
+  Moon,
+  Rocket,
+  Sun,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { PointerPosition } from '@/components/hero-scene'
 
@@ -91,8 +98,8 @@ function App() {
 
         <div className="hero-copy-panel relative z-10 flex w-full max-w-3xl flex-col items-center rounded-[2rem] border border-border/70 bg-card/30 px-5 py-8 shadow-2xl shadow-foreground/5 backdrop-blur-sm sm:px-12 sm:py-10">
           <div className="hero-badge mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-background/80 px-3.5 py-1.5 text-sm font-medium text-muted-foreground shadow-sm">
-            <Sparkles aria-hidden="true" className="size-4 text-primary" />
-            Starter za React projekte
+            <Rocket aria-hidden="true" className="size-4 text-primary" />
+            React starter, spreman za lansiranje
           </div>
 
           <h1 className="hero-title max-w-2xl text-4xl font-semibold tracking-tight text-foreground sm:text-6xl sm:leading-[1.08]">

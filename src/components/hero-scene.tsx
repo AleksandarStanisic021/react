@@ -13,7 +13,28 @@ type FlightPath = {
   length: number
 }
 
+type AstronautPath = {
+  id: number
+  side: -1 | 1
+  lane: number
+  speed: number
+  phase: number
+  depth: number
+  scale: number
+  suitColor: string
+}
+
 const flightColors = ['#67e8f9', '#a3e635', '#fb923c', '#c4b5fd']
+const astronautPaths: AstronautPath[] = [
+  { id: 0, side: -1, lane: 0.72, speed: 0.2, phase: 0, depth: 0.2, scale: 0.8, suitColor: '#fb7185' },
+  { id: 1, side: 1, lane: 0.72, speed: 0.24, phase: 1.4, depth: -0.25, scale: 0.92, suitColor: '#38bdf8' },
+  { id: 2, side: -1, lane: 0.9, speed: 0.18, phase: 2.5, depth: -0.7, scale: 0.72, suitColor: '#a3e635' },
+  { id: 3, side: 1, lane: 0.88, speed: 0.27, phase: 3.2, depth: 0.15, scale: 0.86, suitColor: '#facc15' },
+  { id: 4, side: -1, lane: 0.62, speed: 0.22, phase: 4.1, depth: -0.35, scale: 0.96, suitColor: '#c084fc' },
+  { id: 5, side: 1, lane: 0.63, speed: 0.2, phase: 5.1, depth: -0.65, scale: 0.75, suitColor: '#34d399' },
+  { id: 6, side: -1, lane: 0.84, speed: 0.16, phase: 5.8, depth: 0.1, scale: 0.84, suitColor: '#fb923c' },
+  { id: 7, side: 1, lane: 0.94, speed: 0.19, phase: 0.8, depth: -0.95, scale: 0.68, suitColor: '#60a5fa' },
+]
 
 const oceanVertexShader = `
 uniform float uTime;
@@ -292,6 +313,89 @@ function FlyingRocket({
       <mesh position={[0, -0.23, -0.01]}>
         <coneGeometry args={[0.014, 0.16, 8]} />
         <meshBasicMaterial color="#fb923c" transparent opacity={0.48} />
+      </mesh>
+    </group>
+  )
+}
+
+function Astronaut({
+  path,
+  reducedMotion,
+}: {
+  path: AstronautPath
+  reducedMotion: boolean
+}) {
+  const astronaut = useRef<Group>(null)
+
+  useFrame(({ clock, size }) => {
+    if (!astronaut.current) return
+
+    const time = reducedMotion ? 0 : clock.elapsedTime
+    const phase = time * path.speed + path.phase
+    const halfViewportWidth = (size.width / size.height) * 4.1 * 0.5
+
+    astronaut.current.position.set(
+      path.side * halfViewportWidth * path.lane + Math.cos(phase) * 0.12,
+      Math.sin(phase) * 1.6,
+      path.depth,
+    )
+    astronaut.current.rotation.set(
+      Math.sin(phase * 1.2) * 0.18,
+      Math.cos(phase) * 0.35,
+      Math.sin(phase * 0.8) * 0.42,
+    )
+    astronaut.current.scale.setScalar(path.scale)
+  })
+
+  return (
+    <group ref={astronaut}>
+      <mesh position={[0, 0.15, 0]}>
+        <sphereGeometry args={[0.072, 16, 12]} />
+        <meshBasicMaterial color="#f8fafc" />
+      </mesh>
+      <mesh position={[0, 0.15, 0.052]} scale={[0.78, 0.65, 0.36]}>
+        <sphereGeometry args={[0.058, 16, 12]} />
+        <meshBasicMaterial color="#172554" />
+      </mesh>
+      <mesh position={[0.012, 0.17, 0.068]} scale={[0.2, 0.13, 0.05]}>
+        <sphereGeometry args={[0.03, 8, 8]} />
+        <meshBasicMaterial color="#bae6fd" />
+      </mesh>
+      <mesh position={[0, -0.015, 0]}>
+        <capsuleGeometry args={[0.046, 0.1, 4, 8]} />
+        <meshBasicMaterial color={path.suitColor} />
+      </mesh>
+      <mesh position={[0, -0.005, -0.055]}>
+        <boxGeometry args={[0.07, 0.11, 0.05]} />
+        <meshBasicMaterial color="#e2e8f0" />
+      </mesh>
+      <mesh position={[0, -0.005, 0.045]}>
+        <boxGeometry args={[0.028, 0.03, 0.012]} />
+        <meshBasicMaterial color="#fef08a" />
+      </mesh>
+      <mesh position={[-0.06, 0.015, 0]} rotation={[0, 0, -0.55]}>
+        <capsuleGeometry args={[0.017, 0.075, 4, 6]} />
+        <meshBasicMaterial color={path.suitColor} />
+      </mesh>
+      <mesh position={[0.06, 0.015, 0]} rotation={[0, 0, 0.55]}>
+        <capsuleGeometry args={[0.017, 0.075, 4, 6]} />
+        <meshBasicMaterial color={path.suitColor} />
+      </mesh>
+      <mesh position={[-0.028, -0.105, 0]}>
+        <capsuleGeometry args={[0.018, 0.065, 4, 6]} />
+        <meshBasicMaterial color="#f8fafc" />
+      </mesh>
+      <mesh position={[0.028, -0.105, 0]}>
+        <capsuleGeometry args={[0.018, 0.065, 4, 6]} />
+        <meshBasicMaterial color="#f8fafc" />
+      </mesh>
+      <mesh position={[-0.028, -0.15, 0.012]}>
+        <boxGeometry args={[0.045, 0.025, 0.06]} />
+        <meshBasicMaterial color={path.suitColor} />
+      </mesh>
+      <mesh position={[0.028, -0.15, 0.012]}>
+        <boxGeometry args={[0.045, 0.025, 0.06]} />
+        <meshBasicMaterial color={path.suitColor} />
       </mesh>
     </group>
   )
@@ -585,6 +689,9 @@ function HeroScene({
         bodyColor="#a7f3d0"
         reducedMotion={reducedMotion}
       />
+      {astronautPaths.map((path) => (
+        <Astronaut key={path.id} path={path} reducedMotion={reducedMotion} />
+      ))}
       <ambientLight intensity={isDark ? 0.85 : 0.65} />
       <pointLight
         color={isDark ? '#7dd3fc' : '#0369a1'}
