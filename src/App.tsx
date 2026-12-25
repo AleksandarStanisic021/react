@@ -34,15 +34,6 @@ function App() {
           <span>starter<span className="text-primary">.ui</span></span>
         </a>
         <div className="flex items-center gap-3">
-          <a
-            href="https://ui.shadcn.com/docs"
-            target="_blank"
-            rel="noreferrer"
-            className="hidden items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground sm:flex"
-          >
-            shadcn dokumentacija
-            <ArrowUpRight aria-hidden="true" className="size-4" />
-          </a>
           <Button
             type="button"
             variant="ghost"
@@ -76,43 +67,45 @@ function App() {
           <HeroCanvas pointer={pointer} isDark={isDark} />
         </Suspense>
 
-        <div         className="hero-badge mb-7 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm text-muted-foreground shadow-sm">
-          <Sparkles aria-hidden="true" className="size-4 text-primary" />
-          Tvoj novi React projekat
-        </div>
+        <div className="hero-copy-panel relative z-10 flex w-full max-w-3xl flex-col items-center rounded-[2rem] border border-border/70 bg-card/75 px-5 py-8 shadow-2xl shadow-foreground/5 backdrop-blur-xl sm:px-12 sm:py-10">
+          <div className="hero-badge mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-background/80 px-3.5 py-1.5 text-sm font-medium text-muted-foreground shadow-sm">
+            <Sparkles aria-hidden="true" className="size-4 text-primary" />
+            Starter za React projekte
+          </div>
 
-        <h1 className="hero-title max-w-3xl text-4xl font-semibold tracking-tight text-foreground sm:text-6xl sm:leading-[1.08]">
-          Ideja zaslužuje
-          <span className="block text-primary">dobar početak.</span>
-        </h1>
-        <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-          Sve što ti treba za izgradnju modernog interfejsa — brzo, tipizirano i
-          spremno za prilagođavanje.
-        </p>
+          <h1 className="hero-title max-w-2xl text-4xl font-semibold tracking-tight text-foreground sm:text-6xl sm:leading-[1.08]">
+            Ideja zaslužuje
+            <span className="block text-primary">dobar početak.</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
+            Počni sa React-om i TypeScript-om, uz gotove UI komponente koje
+            možeš lako da prilagodiš svom projektu.
+          </p>
 
-        <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row">
-          <Button size="lg" className="hero-cta" onClick={scrollToStack}>
-            Pogledaj tehnologije
-            <ArrowDown aria-hidden="true" className="size-4" />
-          </Button>
-          <a
-            href="https://ui.shadcn.com/docs"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex h-11 items-center gap-1.5 rounded-lg px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Otvori shadcn docs
-            <ArrowUpRight aria-hidden="true" className="size-4" />
-          </a>
+          <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
+            <Button size="lg" className="hero-cta" onClick={scrollToStack}>
+              Istraži tehnologije
+              <ArrowDown aria-hidden="true" className="size-4" />
+            </Button>
+            <a
+              href="https://ui.shadcn.com/docs"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-background/70 px-5 text-sm font-medium text-foreground shadow-sm transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              Otvori shadcn dokumentaciju
+              <ArrowUpRight aria-hidden="true" className="size-4" />
+            </a>
+          </div>
         </div>
 
         <section
           id="stack"
           aria-label="Tehnologije projekta"
-          className="mt-20 w-full max-w-2xl scroll-mt-8"
+          className="relative z-10 mt-12 w-full max-w-2xl scroll-mt-8 rounded-2xl border border-border/70 bg-card/75 px-5 py-6 shadow-xl shadow-foreground/5 backdrop-blur-xl sm:mt-16 sm:px-8"
         >
-          <p className="mb-4 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-            Tvoj tehnološki stack
+          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            Tehnologije u projektu
           </p>
           <ul className="flex flex-wrap justify-center gap-2">
             {technologies.map((technology) => (
