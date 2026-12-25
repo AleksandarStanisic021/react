@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react'
 import type { RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { AdditiveBlending, Color, Vector2 } from 'three'
-import type { BufferAttribute, Group, Mesh } from 'three'
+import type { BufferAttribute, Group, Mesh, ShaderMaterial } from 'three'
 
 type FlightPath = {
   phase: number
@@ -203,16 +203,22 @@ function OceanWaves({
     }),
     [isDark],
   )
+  const material = useRef<ShaderMaterial>(null)
 
   useFrame(({ clock, size }) => {
-    if (!reducedMotion) uniforms.uTime.value = clock.elapsedTime
-    uniforms.uResolution.value.set(size.width, size.height)
+    if (!material.current) return
+
+    if (!reducedMotion) {
+      material.current.uniforms.uTime.value = clock.elapsedTime
+    }
+    material.current.uniforms.uResolution.value.set(size.width, size.height)
   })
 
   return (
     <mesh position={[0, 0, -4.5]} renderOrder={-10}>
       <planeGeometry args={[40, 30, 96, 64]} />
       <shaderMaterial
+        ref={material}
         uniforms={uniforms}
         vertexShader={oceanVertexShader}
         fragmentShader={oceanFragmentShader}
