@@ -2,7 +2,36 @@ import { useMemo, useRef } from 'react'
 import type { RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { AdditiveBlending, Color } from 'three'
-import type { Group, Mesh } from 'three'
+import type { BufferAttribute, Group, Mesh } from 'three'
+
+type FlightPath = {
+  phase: number
+  radiusX: number
+  radiusY: number
+  depth: number
+  speed: number
+  length: number
+}
+
+const flightColors = ['#67e8f9', '#a3e635', '#fb923c', '#c4b5fd']
+
+function getFlightPosition(path: FlightPath, time: number) {
+  const angle = path.phase + time * path.speed
+  const x = Math.cos(angle) * path.radiusX
+  const y = Math.sin(angle) * path.radiusY
+  const tangentX = -Math.sin(angle) * path.radiusX
+  const tangentY = Math.cos(angle) * path.radiusY
+  const tangentLength = Math.hypot(tangentX, tangentY)
+
+  return {
+    head: [x, y, path.depth + Math.sin(angle * 2) * 0.12],
+    tail: [
+      x - (tangentX / tangentLength) * path.length,
+      y - (tangentY / tangentLength) * path.length,
+      path.depth + Math.sin(angle * 2) * 0.12,
+    ],
+  }
+}
 
 const glassVertexShader = `
 varying vec3 vViewNormal;
@@ -112,6 +141,117 @@ type HeroSceneProps = {
   pointer: RefObject<PointerPosition>
   reducedMotion: boolean
   isDark: boolean
+}
+
+function FlightEffects({ reducedMotion }: { reducedMotion: boolean }) {
+  const paths = useMemo(
+    () =>
+      Array.from({ length: 8 }, (_, index) => ({
+        phase: (index / 8) * Math.PI * 2,
+        radiusX: 1.05 + (index % 3) * 0.34,
+        radiusY: 0.68 + (index % 4) * 0.17,
+        depth: ((index % 3) - 1) * 0.38,
+        speed: 0.48 + (index % 4) * 0.13,
+        length: 0.16 + (index % 3) * 0.06,
+      })),
+    [],
+  )
+  const trailPositions = useMemo(() => {
+    const positions = new Float32Array(paths.length * 6)
+    paths.forEach((path, index) => {
+      const { head, tail } = getFlightPosition(path, 0)
+      positions.set(head, index * 6)
+      positions.set(tail, index * 6 + 3)
+    })
+    return positions
+  }, [paths])
+  const headPositions = useMemo(() => {
+    const positions = new Float32Array(paths.length * 3)
+    paths.forEach((path, index) => {
+      positions.set(getFlightPosition(path, 0).head, index * 3)
+    })
+    return positions
+  }, [paths])
+  const trailAttribute = useRef<BufferAttribute>(null)
+  const headAttribute = useRef<BufferAttribute>(null)
+
+  useFrame(({ clock }) => {
+    if (reducedMotion) return
+
+    const time = clock.elapsedTime
+    paths.forEach((path, index) => {
+      const { head, tail } = getFlightPosition(path, time)
+      trailPositions.set(head, index * 6)
+      trailPositions.set(tail, index * 6 + 3)
+      headPositions.set(head, index * 3)
+    })
+    if (trailAttribute.current) trailAttribute.current.needsUpdate = true
+    if (headAttribute.current) headAttribute.current.needsUpdate = true
+  })
+
+  const colors = useMemo(() => {
+    const values = new Float32Array(paths.length * 6)
+    paths.forEach((_, index) => {
+      const color = new Color(flightColors[index % flightColors.length])
+      color.toArray(values, index * 6)
+      color.toArray(values, index * 6 + 3)
+    })
+    return values
+  }, [paths])
+  const headColors = useMemo(() => {
+    const values = new Float32Array(paths.length * 3)
+    paths.forEach((_, index) => {
+      new Color(flightColors[index % flightColors.length]).toArray(values, index * 3)
+    })
+    return values
+  }, [paths])
+
+  return (
+    <>
+      <lineSegments>
+        <bufferGeometry>
+          <bufferAttribute
+            ref={trailAttribute}
+            attach="attributes-position"
+            args={[trailPositions, 3]}
+          />
+          <bufferAttribute
+            attach="attributes-color"
+            args={[colors, 3]}
+          />
+        </bufferGeometry>
+        <lineBasicMaterial
+          vertexColors
+          transparent
+          opacity={0.72}
+          blending={AdditiveBlending}
+          depthWrite={false}
+        />
+      </lineSegments>
+      <points>
+        <bufferGeometry>
+          <bufferAttribute
+            ref={headAttribute}
+            attach="attributes-position"
+            args={[headPositions, 3]}
+          />
+          <bufferAttribute
+            attach="attributes-color"
+            args={[headColors, 3]}
+          />
+        </bufferGeometry>
+        <pointsMaterial
+          vertexColors
+          size={0.055}
+          sizeAttenuation
+          transparent
+          opacity={0.9}
+          blending={AdditiveBlending}
+          depthWrite={false}
+        />
+      </points>
+    </>
+  )
 }
 
 function GlassSurface({ isDark, palette }: GlassSurfaceProps) {
@@ -229,6 +369,7 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
       />
 
       <group ref={scene} position={[1, -0.55, 0]} scale={0.82}>
+        <FlightEffects reducedMotion={reducedMotion} />
         <mesh scale={1.2}>
           <sphereGeometry args={[0.72, 40, 40]} />
           <meshBasicMaterial
