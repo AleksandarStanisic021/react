@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
 import type { RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { AdditiveBlending, Color } from 'three'
+import { AdditiveBlending, Color, Vector2 } from 'three'
 import type { BufferAttribute, Group, Mesh } from 'three'
 
 type FlightPath = {
@@ -14,6 +14,51 @@ type FlightPath = {
 }
 
 const flightColors = ['#67e8f9', '#a3e635', '#fb923c', '#c4b5fd']
+
+const oceanVertexShader = `
+uniform float uTime;
+varying vec2 vUv;
+
+void main() {
+  vUv = uv;
+  vec3 displacedPosition = position;
+  displacedPosition.z += sin(position.x * 0.72 + uTime * 0.35) * 0.06;
+  displacedPosition.z += cos(position.y * 0.9 - uTime * 0.27) * 0.045;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(displacedPosition, 1.0);
+}
+`
+
+const oceanFragmentShader = `
+uniform float uTime;
+uniform float uDark;
+uniform vec2 uResolution;
+varying vec2 vUv;
+
+void main() {
+  vec2 point = vUv * vec2(uResolution.x / uResolution.y, 1.0);
+  float swell = sin(
+    point.y * 9.0 - point.x * 2.3
+    + sin(point.x * 2.2 + uTime * 0.38) * 0.75
+    - uTime * 0.48
+  );
+  float ripple = sin(
+    point.y * 19.0 - point.x * 4.8
+    + sin(point.x * 3.4 - uTime * 0.24) * 0.42
+    + uTime * 0.62
+  );
+  float detail = sin(point.y * 31.0 - point.x * 8.0 + uTime * 0.9);
+  float field = swell * 0.55 + ripple * 0.3 + detail * 0.15;
+  float crest = smoothstep(0.36, 0.92, field);
+  float glint = pow(max(field, 0.0), 4.0);
+
+  vec3 deepColor = mix(vec3(0.02, 0.34, 0.45), vec3(0.01, 0.08, 0.15), uDark);
+  vec3 crestColor = mix(vec3(0.2, 0.78, 0.82), vec3(0.12, 0.7, 0.82), uDark);
+  vec3 color = mix(deepColor, crestColor, clamp(crest * 0.82 + glint * 0.28, 0.0, 1.0));
+  float alpha = mix(0.025, 0.1, uDark) + crest * mix(0.12, 0.25, uDark) + glint * 0.08;
+
+  gl_FragColor = vec4(color, alpha);
+}
+`
 
 function getFlightPosition(path: FlightPath, time: number) {
   const angle = path.phase + time * path.speed
@@ -141,6 +186,41 @@ type HeroSceneProps = {
   pointer: RefObject<PointerPosition>
   reducedMotion: boolean
   isDark: boolean
+}
+
+function OceanWaves({
+  isDark,
+  reducedMotion,
+}: {
+  isDark: boolean
+  reducedMotion: boolean
+}) {
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uDark: { value: isDark ? 1 : 0 },
+      uResolution: { value: new Vector2(1, 1) },
+    }),
+    [isDark],
+  )
+
+  useFrame(({ clock, size }) => {
+    if (!reducedMotion) uniforms.uTime.value = clock.elapsedTime
+    uniforms.uResolution.value.set(size.width, size.height)
+  })
+
+  return (
+    <mesh position={[0, 0, -4.5]} renderOrder={-10}>
+      <planeGeometry args={[40, 30, 96, 64]} />
+      <shaderMaterial
+        uniforms={uniforms}
+        vertexShader={oceanVertexShader}
+        fragmentShader={oceanFragmentShader}
+        transparent
+        depthWrite={false}
+      />
+    </mesh>
+  )
 }
 
 function FlightEffects({ reducedMotion }: { reducedMotion: boolean }) {
@@ -356,6 +436,7 @@ function HeroScene({ pointer, reducedMotion, isDark }: HeroSceneProps) {
 
   return (
     <>
+      <OceanWaves isDark={isDark} reducedMotion={reducedMotion} />
       <ambientLight intensity={isDark ? 0.85 : 0.65} />
       <pointLight
         color={isDark ? '#7dd3fc' : '#0369a1'}

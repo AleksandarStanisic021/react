@@ -89,22 +89,13 @@ body {
 }
 
 .hero-scene-canvas {
-  position: absolute !important;
+  position: fixed !important;
   z-index: -1;
-  top: -2rem;
-  left: 0;
+  inset: 0;
   width: 100%;
-  height: min(72vh, 620px);
-  min-height: 420px;
+  height: 100%;
   pointer-events: none;
-  background: radial-gradient(
-    ellipse at center,
-    color-mix(in oklch, var(--primary) 10%, transparent),
-    transparent 68%
-  );
-  opacity: 0.72;
-  -webkit-mask-image: radial-gradient(ellipse at center, #000 18%, transparent 72%);
-  mask-image: radial-gradient(ellipse at center, #000 18%, transparent 72%);
+  opacity: 0.9;
 }
 
 .hero-effects::before,
