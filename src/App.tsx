@@ -96,7 +96,7 @@ function App() {
           />
         </Suspense>
 
-        <div className="hero-copy-panel relative z-10 flex w-full max-w-3xl flex-col items-center rounded-[2rem] border border-border/70 bg-card/30 px-5 py-8 shadow-2xl shadow-foreground/5 backdrop-blur-sm sm:px-12 sm:py-10">
+        <div className="hero-copy-panel relative z-10 flex w-full max-w-3xl flex-col items-center rounded-[2rem] border border-border/70 bg-card/30 px-5 py-8 shadow-2xl shadow-foreground/5 backdrop-blur-[2px] sm:px-12 sm:py-10">
           <div className="hero-badge mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-background/80 px-3.5 py-1.5 text-sm font-medium text-muted-foreground shadow-sm">
             <Rocket aria-hidden="true" className="size-4 text-primary" />
             React starter, spreman za lansiranje
@@ -131,7 +131,7 @@ function App() {
         <section
           id="stack"
           aria-label="Tehnologije projekta"
-          className="relative z-10 mt-12 w-full max-w-2xl scroll-mt-8 rounded-2xl border border-border/70 bg-card/30 px-5 py-6 shadow-xl shadow-foreground/5 backdrop-blur-sm sm:mt-16 sm:px-8"
+          className="relative z-10 mt-12 w-full max-w-2xl scroll-mt-8 rounded-2xl border border-border/70 bg-card/30 px-5 py-6 shadow-xl shadow-foreground/5 backdrop-blur-[2px] sm:mt-16 sm:px-8"
         >
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             Tehnologije u projektu

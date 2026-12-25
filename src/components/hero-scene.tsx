@@ -26,14 +26,14 @@ type AstronautPath = {
 
 const flightColors = ['#67e8f9', '#a3e635', '#fb923c', '#c4b5fd']
 const astronautPaths: AstronautPath[] = [
-  { id: 0, side: -1, lane: 0.72, speed: 0.2, phase: 0, depth: 0.2, scale: 0.8, suitColor: '#fb7185' },
-  { id: 1, side: 1, lane: 0.72, speed: 0.24, phase: 1.4, depth: -0.25, scale: 0.92, suitColor: '#38bdf8' },
-  { id: 2, side: -1, lane: 0.9, speed: 0.18, phase: 2.5, depth: -0.7, scale: 0.72, suitColor: '#a3e635' },
+  { id: 0, side: -1, lane: 0.94, speed: 0.2, phase: 0, depth: 0.2, scale: 0.8, suitColor: '#fb7185' },
+  { id: 1, side: 1, lane: 0.92, speed: 0.24, phase: 1.4, depth: -0.25, scale: 0.92, suitColor: '#38bdf8' },
+  { id: 2, side: -1, lane: 1.02, speed: 0.18, phase: 2.5, depth: -0.7, scale: 0.72, suitColor: '#a3e635' },
   { id: 3, side: 1, lane: 0.88, speed: 0.27, phase: 3.2, depth: 0.15, scale: 0.86, suitColor: '#facc15' },
-  { id: 4, side: -1, lane: 0.62, speed: 0.22, phase: 4.1, depth: -0.35, scale: 0.96, suitColor: '#c084fc' },
-  { id: 5, side: 1, lane: 0.63, speed: 0.2, phase: 5.1, depth: -0.65, scale: 0.75, suitColor: '#34d399' },
-  { id: 6, side: -1, lane: 0.84, speed: 0.16, phase: 5.8, depth: 0.1, scale: 0.84, suitColor: '#fb923c' },
-  { id: 7, side: 1, lane: 0.94, speed: 0.19, phase: 0.8, depth: -0.95, scale: 0.68, suitColor: '#60a5fa' },
+  { id: 4, side: -1, lane: 0.84, speed: 0.22, phase: 4.1, depth: -0.35, scale: 0.96, suitColor: '#c084fc' },
+  { id: 5, side: 1, lane: 1.03, speed: 0.2, phase: 5.1, depth: -0.65, scale: 0.75, suitColor: '#34d399' },
+  { id: 6, side: -1, lane: 0.9, speed: 0.16, phase: 5.8, depth: 0.1, scale: 0.84, suitColor: '#fb923c' },
+  { id: 7, side: 1, lane: 1.02, speed: 0.19, phase: 0.8, depth: -0.95, scale: 0.68, suitColor: '#60a5fa' },
 ]
 
 const oceanVertexShader = `
@@ -336,7 +336,7 @@ function Astronaut({
 
     astronaut.current.position.set(
       path.side * halfViewportWidth * path.lane + Math.cos(phase) * 0.12,
-      Math.sin(phase) * 1.6,
+      Math.sin(phase) * 1.9,
       path.depth,
     )
     astronaut.current.rotation.set(
