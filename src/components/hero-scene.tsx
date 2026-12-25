@@ -521,11 +521,12 @@ function HeroScene({
     return positions
   }, [])
 
-  useFrame(({ clock }, delta) => {
+  useFrame(({ clock, size }, delta) => {
     if (!scene.current || reducedMotion) return
 
     const time = clock.elapsedTime
     const easing = Math.min(delta * 2, 1)
+    const halfViewportWidth = (size.width / size.height) * 4.1 * 0.5
     const targetRotationX =
       pointer.current.y * 0.12 +
       Math.sin(time * 0.25) * 0.04 +
@@ -534,9 +535,11 @@ function HeroScene({
       time * 0.12 +
       pointer.current.x * 0.18 +
       scrollProgress.current * 0.35
-    const targetPositionX = 1 - scrollProgress.current * 0.45
+    const targetPositionX =
+      1 +
+      scrollProgress.current * Math.max(0, halfViewportWidth * 0.72 - 1)
     const targetPositionY =
-      -0.55 + scrollProgress.current * 0.6 + Math.sin(time * 0.5) * 0.08
+      -0.55 - scrollProgress.current * 0.42 + Math.sin(time * 0.5) * 0.08
 
     scene.current.rotation.x +=
       (targetRotationX - scene.current.rotation.x) * easing
