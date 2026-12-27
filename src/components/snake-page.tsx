@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Compass,
   Home,
   Play,
   RotateCcw,
@@ -630,10 +631,20 @@ function SnakePage() {
             <Home aria-hidden="true" className="size-4" />
             Početna
           </a>
-          <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1.5 text-xs font-medium text-amber-200">
-            <Snowflake aria-hidden="true" className="size-4" />
-            PRAZNIČNA EDICIJA · 2027
-          </span>
+          <div className="flex items-center gap-2">
+            <a
+              href="/adventure"
+              aria-label="Otvori 3D avanturu"
+              className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-slate-300 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            >
+              <Compass aria-hidden="true" className="size-4" />
+              <span className="hidden sm:inline">Čuvar relikvija</span>
+            </a>
+            <span className="hidden items-center gap-2 rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1.5 text-xs font-medium text-amber-200 sm:inline-flex">
+              <Snowflake aria-hidden="true" className="size-4" />
+              PRAZNIČNA EDICIJA · 2027
+            </span>
+          </div>
         </header>
 
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">

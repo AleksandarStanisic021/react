@@ -12,6 +12,7 @@ import {
   ArrowRight,
   ArrowUp,
   Compass,
+  Gamepad2,
   Gem,
   Heart,
   Home,
@@ -414,10 +415,20 @@ function TempleGame() {
             <Home aria-hidden="true" className="size-4" />
             Početna
           </a>
-          <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/20 bg-amber-300/10 px-3 py-1.5 text-xs font-medium text-amber-200">
-            <Compass aria-hidden="true" className="size-4" />
-            HRAMSKA EKSPEDICIJA
-          </span>
+          <div className="flex items-center gap-2">
+            <a
+              href="/snake"
+              aria-label="Otvori Snake 3D"
+              className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-amber-100/70 transition-colors hover:text-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+            >
+              <Gamepad2 aria-hidden="true" className="size-4" />
+              <span className="hidden sm:inline">Snake 3D</span>
+            </a>
+            <span className="hidden items-center gap-2 rounded-full border border-amber-300/20 bg-amber-300/10 px-3 py-1.5 text-xs font-medium text-amber-200 sm:inline-flex">
+              <Compass aria-hidden="true" className="size-4" />
+              HRAMSKA EKSPEDICIJA
+            </span>
+          </div>
         </header>
 
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
