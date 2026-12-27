@@ -317,30 +317,30 @@ function FlyingRocket({
   return (
     <group ref={rocket}>
       <group ref={rocketBody}>
-      <mesh position={[0, 0, 0]}>
-        <cylinderGeometry args={[0.025, 0.032, 0.14, 8]} />
-        <meshStandardMaterial color={bodyColor} metalness={0.45} roughness={0.3} />
-      </mesh>
-      <mesh position={[0, 0.1, 0]}>
-        <coneGeometry args={[0.032, 0.06, 8]} />
-        <meshStandardMaterial color="#fb7185" metalness={0.25} roughness={0.3} />
-      </mesh>
-      <mesh position={[-0.025, -0.055, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <coneGeometry args={[0.02, 0.05, 4]} />
-        <meshStandardMaterial color="#38bdf8" metalness={0.35} roughness={0.3} />
-      </mesh>
-      <mesh position={[0.025, -0.055, 0]} rotation={[0, 0, -Math.PI / 2]}>
-        <coneGeometry args={[0.02, 0.05, 4]} />
-        <meshStandardMaterial color="#38bdf8" metalness={0.35} roughness={0.3} />
-      </mesh>
-      <mesh ref={flame} position={[0, -0.14, 0]}>
-        <coneGeometry args={[0.02, 0.1, 8]} />
-        <meshBasicMaterial color="#facc15" />
-      </mesh>
-      <mesh position={[0, -0.23, -0.01]}>
-        <coneGeometry args={[0.014, 0.16, 8]} />
-        <meshBasicMaterial color="#fb923c" transparent opacity={0.48} />
-      </mesh>
+        <mesh position={[0, 0, 0]}>
+          <cylinderGeometry args={[0.025, 0.032, 0.14, 8]} />
+          <meshStandardMaterial color={bodyColor} metalness={0.45} roughness={0.3} />
+        </mesh>
+        <mesh position={[0, 0.1, 0]}>
+          <coneGeometry args={[0.032, 0.06, 8]} />
+          <meshStandardMaterial color="#fb7185" metalness={0.25} roughness={0.3} />
+        </mesh>
+        <mesh position={[-0.025, -0.055, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <coneGeometry args={[0.02, 0.05, 4]} />
+          <meshStandardMaterial color="#38bdf8" metalness={0.35} roughness={0.3} />
+        </mesh>
+        <mesh position={[0.025, -0.055, 0]} rotation={[0, 0, -Math.PI / 2]}>
+          <coneGeometry args={[0.02, 0.05, 4]} />
+          <meshStandardMaterial color="#38bdf8" metalness={0.35} roughness={0.3} />
+        </mesh>
+        <mesh ref={flame} position={[0, -0.14, 0]}>
+          <coneGeometry args={[0.02, 0.1, 8]} />
+          <meshBasicMaterial color="#facc15" />
+        </mesh>
+        <mesh position={[0, -0.23, -0.01]}>
+          <coneGeometry args={[0.014, 0.16, 8]} />
+          <meshBasicMaterial color="#fb923c" transparent opacity={0.48} />
+        </mesh>
       </group>
     </group>
   )
@@ -403,58 +403,74 @@ function Astronaut({
   return (
     <group ref={astronaut}>
       <group ref={astronautBody}>
-      <mesh position={[0, 0.15, 0]}>
-        <sphereGeometry args={[0.072, 16, 12]} />
-        <meshStandardMaterial color="#f8fafc" metalness={0.18} roughness={0.25} />
-      </mesh>
-      <mesh position={[0, 0.15, 0.052]} scale={[0.78, 0.65, 0.36]}>
-        <sphereGeometry args={[0.058, 16, 12]} />
-        <meshStandardMaterial color="#172554" metalness={0.55} roughness={0.16} />
-      </mesh>
-      <mesh position={[0.012, 0.17, 0.068]} scale={[0.2, 0.13, 0.05]}>
-        <sphereGeometry args={[0.03, 8, 8]} />
-        <meshStandardMaterial color="#bae6fd" metalness={0.15} roughness={0.2} />
-      </mesh>
-      <mesh position={[0, -0.015, 0]}>
-        <capsuleGeometry args={[0.046, 0.1, 4, 8]} />
-        <meshStandardMaterial
-          color={path.suitColor}
-          metalness={0.22}
-          roughness={0.38}
-        />
-      </mesh>
-      <mesh position={[0, -0.005, -0.055]}>
-        <boxGeometry args={[0.07, 0.11, 0.05]} />
-        <meshStandardMaterial color="#e2e8f0" metalness={0.4} roughness={0.32} />
-      </mesh>
-      <mesh position={[0, -0.005, 0.045]}>
-        <boxGeometry args={[0.028, 0.03, 0.012]} />
-        <meshStandardMaterial color="#fef08a" metalness={0.15} roughness={0.28} />
-      </mesh>
-      <mesh position={[-0.06, 0.015, 0]} rotation={[0, 0, -0.55]}>
-        <capsuleGeometry args={[0.017, 0.075, 4, 6]} />
-        <meshStandardMaterial color={path.suitColor} metalness={0.22} roughness={0.38} />
-      </mesh>
-      <mesh position={[0.06, 0.015, 0]} rotation={[0, 0, 0.55]}>
-        <capsuleGeometry args={[0.017, 0.075, 4, 6]} />
-        <meshStandardMaterial color={path.suitColor} metalness={0.22} roughness={0.38} />
-      </mesh>
-      <mesh position={[-0.028, -0.105, 0]}>
-        <capsuleGeometry args={[0.018, 0.065, 4, 6]} />
-        <meshStandardMaterial color="#f8fafc" metalness={0.2} roughness={0.32} />
-      </mesh>
-      <mesh position={[0.028, -0.105, 0]}>
-        <capsuleGeometry args={[0.018, 0.065, 4, 6]} />
-        <meshStandardMaterial color="#f8fafc" metalness={0.2} roughness={0.32} />
-      </mesh>
-      <mesh position={[-0.028, -0.15, 0.012]}>
-        <boxGeometry args={[0.045, 0.025, 0.06]} />
-        <meshStandardMaterial color={path.suitColor} metalness={0.22} roughness={0.38} />
-      </mesh>
-      <mesh position={[0.028, -0.15, 0.012]}>
-        <boxGeometry args={[0.045, 0.025, 0.06]} />
-        <meshStandardMaterial color={path.suitColor} metalness={0.22} roughness={0.38} />
-      </mesh>
+        <mesh position={[0, 0.15, 0]}>
+          <sphereGeometry args={[0.072, 16, 12]} />
+          <meshStandardMaterial color="#f8fafc" metalness={0.18} roughness={0.25} />
+        </mesh>
+        <mesh position={[0, 0.15, 0.052]} scale={[0.78, 0.65, 0.36]}>
+          <sphereGeometry args={[0.058, 16, 12]} />
+          <meshStandardMaterial color="#172554" metalness={0.55} roughness={0.16} />
+        </mesh>
+        <mesh position={[0.012, 0.17, 0.068]} scale={[0.2, 0.13, 0.05]}>
+          <sphereGeometry args={[0.03, 8, 8]} />
+          <meshStandardMaterial color="#bae6fd" metalness={0.15} roughness={0.2} />
+        </mesh>
+        <mesh position={[0, -0.015, 0]}>
+          <capsuleGeometry args={[0.046, 0.1, 4, 8]} />
+          <meshStandardMaterial
+            color={path.suitColor}
+            metalness={0.22}
+            roughness={0.38}
+          />
+        </mesh>
+        <mesh position={[0, -0.005, -0.055]}>
+          <boxGeometry args={[0.07, 0.11, 0.05]} />
+          <meshStandardMaterial color="#e2e8f0" metalness={0.4} roughness={0.32} />
+        </mesh>
+        <mesh position={[0, -0.005, 0.045]}>
+          <boxGeometry args={[0.028, 0.03, 0.012]} />
+          <meshStandardMaterial color="#fef08a" metalness={0.15} roughness={0.28} />
+        </mesh>
+        <mesh position={[-0.06, 0.015, 0]} rotation={[0, 0, -0.55]}>
+          <capsuleGeometry args={[0.017, 0.075, 4, 6]} />
+          <meshStandardMaterial
+            color={path.suitColor}
+            metalness={0.22}
+            roughness={0.38}
+          />
+        </mesh>
+        <mesh position={[0.06, 0.015, 0]} rotation={[0, 0, 0.55]}>
+          <capsuleGeometry args={[0.017, 0.075, 4, 6]} />
+          <meshStandardMaterial
+            color={path.suitColor}
+            metalness={0.22}
+            roughness={0.38}
+          />
+        </mesh>
+        <mesh position={[-0.028, -0.105, 0]}>
+          <capsuleGeometry args={[0.018, 0.065, 4, 6]} />
+          <meshStandardMaterial color="#f8fafc" metalness={0.2} roughness={0.32} />
+        </mesh>
+        <mesh position={[0.028, -0.105, 0]}>
+          <capsuleGeometry args={[0.018, 0.065, 4, 6]} />
+          <meshStandardMaterial color="#f8fafc" metalness={0.2} roughness={0.32} />
+        </mesh>
+        <mesh position={[-0.028, -0.15, 0.012]}>
+          <boxGeometry args={[0.045, 0.025, 0.06]} />
+          <meshStandardMaterial
+            color={path.suitColor}
+            metalness={0.22}
+            roughness={0.38}
+          />
+        </mesh>
+        <mesh position={[0.028, -0.15, 0.012]}>
+          <boxGeometry args={[0.045, 0.025, 0.06]} />
+          <meshStandardMaterial
+            color={path.suitColor}
+            metalness={0.22}
+            roughness={0.38}
+          />
+        </mesh>
       </group>
     </group>
   )
