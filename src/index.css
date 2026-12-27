@@ -224,6 +224,70 @@ body {
   background-image: linear-gradient(105deg, var(--primary) 15%, #0284c7 48%, #0f766e 82%, var(--primary));
 }
 
+.home-page {
+  --background: oklch(0.985 0.015 95);
+  --foreground: oklch(0.22 0.035 150);
+  --card: oklch(0.998 0.008 95);
+  --card-foreground: oklch(0.22 0.035 150);
+  --primary: oklch(0.48 0.14 153);
+  --primary-foreground: oklch(0.99 0.01 100);
+  --secondary: oklch(0.945 0.025 95);
+  --secondary-foreground: oklch(0.28 0.04 150);
+  --muted: oklch(0.955 0.018 95);
+  --muted-foreground: oklch(0.44 0.035 145);
+  --accent: oklch(0.93 0.08 88);
+  --accent-foreground: oklch(0.32 0.08 70);
+  --border: oklch(0.87 0.03 105);
+  --input: oklch(0.87 0.03 105);
+  --ring: oklch(0.58 0.14 150);
+}
+
+:root.dark .home-page {
+  --background: oklch(0.16 0.025 155);
+  --foreground: oklch(0.95 0.02 100);
+  --card: oklch(0.21 0.03 150);
+  --card-foreground: oklch(0.95 0.02 100);
+  --primary: oklch(0.74 0.15 150);
+  --primary-foreground: oklch(0.18 0.04 150);
+  --secondary: oklch(0.27 0.035 145);
+  --secondary-foreground: oklch(0.92 0.02 100);
+  --muted: oklch(0.25 0.03 150);
+  --muted-foreground: oklch(0.7 0.035 120);
+  --accent: oklch(0.33 0.07 88);
+  --accent-foreground: oklch(0.95 0.04 90);
+  --border: oklch(0.33 0.035 145);
+  --input: oklch(0.33 0.035 145);
+  --ring: oklch(0.72 0.13 148);
+}
+
+.home-page .hero-effects::before {
+  background:
+    radial-gradient(ellipse at 50% 42%, color-mix(in oklch, var(--primary) 24%, transparent), transparent 58%),
+    radial-gradient(ellipse at 18% 72%, color-mix(in oklch, #34d399 17%, transparent), transparent 42%),
+    radial-gradient(ellipse at 83% 24%, color-mix(in oklch, #facc15 18%, transparent), transparent 38%),
+    radial-gradient(ellipse at 80% 82%, color-mix(in oklch, #a3e635 12%, transparent), transparent 40%);
+}
+
+:root:not(.dark) .home-page .hero-effects::before {
+  background:
+    radial-gradient(ellipse at 50% 42%, color-mix(in oklch, var(--primary) 30%, transparent), transparent 58%),
+    radial-gradient(ellipse at 18% 72%, color-mix(in oklch, #34d399 23%, transparent), transparent 42%),
+    radial-gradient(ellipse at 83% 24%, color-mix(in oklch, #eab308 22%, transparent), transparent 38%),
+    radial-gradient(ellipse at 80% 82%, color-mix(in oklch, #a3e635 16%, transparent), transparent 40%);
+}
+
+.home-page .hero-title span {
+  background-image: linear-gradient(105deg, var(--primary) 12%, #a3a520 38%, #c28a24 53%, #16834b 82%, var(--primary));
+}
+
+:root:not(.dark) .home-page .hero-title span {
+  background-image: linear-gradient(105deg, var(--primary) 12%, #a3a520 38%, #c28a24 53%, #16834b 82%, var(--primary));
+}
+
+:root.dark .home-page .hero-title span {
+  background-image: linear-gradient(105deg, #6ee7a0 12%, #d4b84a 44%, #facc15 56%, #34d399 82%, #6ee7a0);
+}
+
 @keyframes aurora-drift {
   from { transform: translate3d(-1.5%, 1%, 0) scale(0.96); }
   to { transform: translate3d(1.5%, -1%, 0) scale(1.04); }

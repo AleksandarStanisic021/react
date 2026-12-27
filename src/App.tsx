@@ -82,7 +82,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen overflow-hidden bg-background text-foreground">
+    <div className="home-page min-h-screen overflow-hidden bg-background text-foreground">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6 sm:px-10">
         <a href="/" className="flex items-center gap-3 font-semibold tracking-tight">
           <span className="brand-mark flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
@@ -94,6 +94,7 @@ function App() {
           <Button
             render={<a href="/snake" />}
             nativeButton={false}
+            aria-label="Otvori Snake 3D"
             className="rounded-full px-3 sm:px-4"
           >
             <Gamepad2 aria-hidden="true" className="size-4" />
@@ -103,6 +104,7 @@ function App() {
             render={<a href="/adventure" />}
             nativeButton={false}
             variant="outline"
+            aria-label="Otvori 3D avanturu"
             className="rounded-full px-3 sm:px-4"
           >
             <Compass aria-hidden="true" className="size-4" />
