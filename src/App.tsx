@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowUpRight,
+  Gamepad2,
   Layers3,
   Moon,
   Rocket,
@@ -12,6 +13,7 @@ import type { PointerPosition } from '@/components/hero-scene'
 
 const technologies = ['React 19', 'TypeScript', 'Tailwind CSS 4', 'shadcn/ui']
 const HeroCanvas = lazy(() => import('@/components/hero-canvas'))
+const SnakePage = lazy(() => import('@/components/snake-page'))
 
 function App() {
   const [isDark, setIsDark] = useState(() =>
@@ -49,6 +51,20 @@ function App() {
     setIsDark(nextIsDark)
   }
 
+  if (window.location.pathname.replace(/\/+$/, '') === '/snake') {
+    return (
+      <Suspense
+        fallback={
+          <main className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">
+            Učitavanje igre...
+          </main>
+        }
+      >
+        <SnakePage />
+      </Suspense>
+    )
+  }
+
   return (
     <div className="min-h-screen overflow-hidden bg-background text-foreground">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6 sm:px-10">
@@ -59,6 +75,13 @@ function App() {
           <span>starter<span className="text-primary">.ui</span></span>
         </a>
         <div className="flex items-center gap-3">
+          <Button
+            render={<a href="/snake" />}
+            className="rounded-full px-4"
+          >
+            <Gamepad2 aria-hidden="true" className="size-4" />
+            Igraj Snake 3D
+          </Button>
           <Button
             type="button"
             variant="ghost"
