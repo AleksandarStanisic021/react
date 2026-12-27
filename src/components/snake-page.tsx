@@ -143,43 +143,138 @@ function SnakeSegment({
   )
 }
 
-function FoodOrb({ food }: { food: Point }) {
-  const orb = useRef<Mesh>(null)
+function AlienPickup({ food }: { food: Point }) {
+  const alien = useRef<Group>(null)
+  const leftArm = useRef<Mesh>(null)
+  const rightArm = useRef<Mesh>(null)
+  const antenna = useRef<Group>(null)
+  const leftEye = useRef<Mesh>(null)
+  const rightEye = useRef<Mesh>(null)
+  const ring = useRef<Mesh>(null)
 
-  useFrame(({ clock }) => {
-    if (!orb.current) return
-    orb.current.position.y = 0.34 + Math.sin(clock.elapsedTime * 3.5) * 0.09
-    orb.current.rotation.y = clock.elapsedTime * 1.8
-    const pulse = 1 + Math.sin(clock.elapsedTime * 5) * 0.08
-    orb.current.scale.setScalar(pulse)
+  useFrame(({ clock }, delta) => {
+    const time = clock.elapsedTime
+    if (alien.current) {
+      alien.current.position.y = 0.92 + Math.sin(time * 3.5) * 0.12
+      alien.current.rotation.y = Math.sin(time * 1.4) * 0.24
+    }
+    if (leftArm.current) {
+      leftArm.current.rotation.z = 0.8 + Math.sin(time * 5) * 0.22
+    }
+    if (rightArm.current) {
+      rightArm.current.rotation.z = -0.8 + Math.cos(time * 5) * 0.22
+    }
+    if (antenna.current) {
+      antenna.current.rotation.z = Math.sin(time * 3) * 0.16
+    }
+    if (ring.current) ring.current.rotation.z += delta * 0.8
+
+    const blink = Math.sin(time * 2.6) > 0.97 ? 0.12 : 1
+    if (leftEye.current) leftEye.current.scale.y = blink
+    if (rightEye.current) rightEye.current.scale.y = blink
   })
 
   return (
     <group
       position={[
         food.x - (BOARD_SIZE - 1) / 2,
-        0.34,
+        0,
         food.z - (BOARD_SIZE - 1) / 2,
       ]}
     >
-      <pointLight color="#fb7185" intensity={1.8} distance={2.4} />
-      <mesh ref={orb}>
-        <sphereGeometry args={[0.28, 20, 16]} />
-        <meshStandardMaterial
-          color="#fb7185"
-          emissive="#e11d48"
-          emissiveIntensity={1.1}
-          roughness={0.25}
-        />
-      </mesh>
+      <pointLight color="#a78bfa" intensity={2.2} distance={3} />
       <mesh
-        rotation={[Math.PI / 2, 0, 0]}
-        position={[0, -0.12, 0]}
-        scale={[1.5, 1.5, 1.5]}
+        ref={ring}
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, 0.13, 0]}
       >
-        <torusGeometry args={[0.23, 0.018, 8, 32]} />
-        <meshBasicMaterial color="#fda4af" transparent opacity={0.65} />
+        <torusGeometry args={[0.42, 0.018, 8, 32]} />
+        <meshBasicMaterial color="#c4b5fd" transparent opacity={0.8} />
       </mesh>
+      <group ref={alien} position={[0, 0.92, 0]}>
+        <mesh position={[0, -0.65, 0]}>
+          <capsuleGeometry args={[0.12, 0.19, 4, 8]} />
+          <meshStandardMaterial color="#a78bfa" roughness={0.36} />
+        </mesh>
+        <mesh position={[0, -0.24, 0]}>
+          <capsuleGeometry args={[0.15, 0.22, 4, 8]} />
+          <meshStandardMaterial
+            color="#7c3aed"
+            emissive="#4c1d95"
+            emissiveIntensity={0.35}
+            roughness={0.4}
+          />
+        </mesh>
+        <group ref={antenna} position={[0, 0.32, 0]}>
+          <mesh position={[0, 0.11, 0]}>
+            <cylinderGeometry args={[0.018, 0.028, 0.2, 8]} />
+            <meshStandardMaterial color="#c4b5fd" />
+          </mesh>
+          <mesh position={[0, 0.23, 0]}>
+            <sphereGeometry args={[0.075, 12, 12]} />
+            <meshStandardMaterial
+              color="#fbbf24"
+              emissive="#f59e0b"
+              emissiveIntensity={1.3}
+            />
+          </mesh>
+        </group>
+        <mesh position={[0, 0.08, 0]}>
+          <sphereGeometry args={[0.36, 24, 20]} />
+          <meshStandardMaterial
+            color="#a3e635"
+            emissive="#4d7c0f"
+            emissiveIntensity={0.35}
+            roughness={0.3}
+          />
+        </mesh>
+        <mesh ref={leftEye} position={[-0.145, 0.1, 0.29]} scale={[0.82, 1, 0.5]}>
+          <sphereGeometry args={[0.12, 16, 12]} />
+          <meshStandardMaterial
+            color="#101827"
+            emissive="#38bdf8"
+            emissiveIntensity={0.5}
+            roughness={0.18}
+          />
+        </mesh>
+        <mesh ref={rightEye} position={[0.145, 0.1, 0.29]} scale={[0.82, 1, 0.5]}>
+          <sphereGeometry args={[0.12, 16, 12]} />
+          <meshStandardMaterial
+            color="#101827"
+            emissive="#38bdf8"
+            emissiveIntensity={0.5}
+            roughness={0.18}
+          />
+        </mesh>
+        <mesh position={[-0.185, -0.045, 0.265]} scale={[1, 0.55, 0.3]}>
+          <sphereGeometry args={[0.07, 12, 10]} />
+          <meshBasicMaterial color="#fb7185" transparent opacity={0.8} />
+        </mesh>
+        <mesh position={[0.185, -0.045, 0.265]} scale={[1, 0.55, 0.3]}>
+          <sphereGeometry args={[0.07, 12, 10]} />
+          <meshBasicMaterial color="#fb7185" transparent opacity={0.8} />
+        </mesh>
+        <mesh position={[0, -0.075, 0.285]} scale={[1, 0.55, 0.35]}>
+          <sphereGeometry args={[0.045, 12, 10]} />
+          <meshBasicMaterial color="#365314" />
+        </mesh>
+        <mesh
+          ref={leftArm}
+          position={[-0.25, -0.22, 0]}
+          rotation={[0, 0, 0.8]}
+        >
+          <capsuleGeometry args={[0.055, 0.22, 4, 8]} />
+          <meshStandardMaterial color="#a3e635" roughness={0.35} />
+        </mesh>
+        <mesh
+          ref={rightArm}
+          position={[0.25, -0.22, 0]}
+          rotation={[0, 0, -0.8]}
+        >
+          <capsuleGeometry args={[0.055, 0.22, 4, 8]} />
+          <meshStandardMaterial color="#a3e635" roughness={0.35} />
+        </mesh>
+      </group>
     </group>
   )
 }
@@ -422,7 +517,7 @@ function Board({
           index={index}
         />
       ))}
-      {game.food && <FoodOrb food={game.food} />}
+      {game.food && <AlienPickup food={game.food} />}
       {bursts.map((burst) => (
         <BurstEffect
           key={burst.id}
@@ -593,7 +688,7 @@ function SnakePage() {
                 </span>
                 <h2 className="text-2xl font-semibold">{gameMessage}</h2>
                 <p className="mt-2 text-sm leading-6 text-slate-300">
-                  Pojedi svetleće kuglice i izbegavaj ivice i sopstveni rep.
+                  Uhvatite vanzemaljce i izbegavajte ivice i sopstveni rep.
                 </p>
                 <Button
                   type="button"
