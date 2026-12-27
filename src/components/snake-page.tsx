@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Canvas, useFrame } from '@react-three/fiber'
+import type { Group, Mesh, MeshBasicMaterial, MeshStandardMaterial } from 'three'
 import {
   ArrowDown,
   ArrowLeft,
@@ -18,6 +19,7 @@ const TICK_MS = 150
 type Point = { x: number; z: number }
 type Direction = Point
 type GameStatus = 'ready' | 'playing' | 'over' | 'won'
+type Burst = { id: number; position: Point; kind: 'eat' | 'crash' }
 
 type GameState = {
   snake: Point[]
@@ -97,7 +99,206 @@ function advanceGame(game: GameState, direction: Direction): GameState {
   }
 }
 
-function Board({ game }: { game: GameState }) {
+function SnakeSegment({
+  segment,
+  index,
+}: {
+  segment: Point
+  index: number
+}) {
+  const mesh = useRef<Mesh>(null)
+  const material = useRef<MeshStandardMaterial>(null)
+
+  useFrame(({ clock }) => {
+    const pulse = Math.sin(clock.elapsedTime * 4 - index * 0.35)
+    if (mesh.current) {
+      mesh.current.scale.set(1, 0.92 + (pulse + 1) * 0.055, 1)
+    }
+    if (material.current) {
+      material.current.emissiveIntensity =
+        (index === 0 ? 0.8 : 0.3) + (pulse + 1) * 0.18
+    }
+  })
+
+  return (
+    <mesh
+      ref={mesh}
+      position={[
+        segment.x - (BOARD_SIZE - 1) / 2,
+        0.2,
+        segment.z - (BOARD_SIZE - 1) / 2,
+      ]}
+      castShadow
+    >
+      <boxGeometry args={[0.82, 0.42, 0.82]} />
+      <meshStandardMaterial
+        ref={material}
+        color={index === 0 ? '#8bffc2' : '#25c982'}
+        emissive={index === 0 ? '#1d9b68' : '#0d6345'}
+        emissiveIntensity={0.45}
+        roughness={0.3}
+      />
+    </mesh>
+  )
+}
+
+function FoodOrb({ food }: { food: Point }) {
+  const orb = useRef<Mesh>(null)
+
+  useFrame(({ clock }) => {
+    if (!orb.current) return
+    orb.current.position.y = 0.34 + Math.sin(clock.elapsedTime * 3.5) * 0.09
+    orb.current.rotation.y = clock.elapsedTime * 1.8
+    const pulse = 1 + Math.sin(clock.elapsedTime * 5) * 0.08
+    orb.current.scale.setScalar(pulse)
+  })
+
+  return (
+    <group
+      position={[
+        food.x - (BOARD_SIZE - 1) / 2,
+        0.34,
+        food.z - (BOARD_SIZE - 1) / 2,
+      ]}
+    >
+      <pointLight color="#fb7185" intensity={1.8} distance={2.4} />
+      <mesh ref={orb}>
+        <sphereGeometry args={[0.28, 20, 16]} />
+        <meshStandardMaterial
+          color="#fb7185"
+          emissive="#e11d48"
+          emissiveIntensity={1.1}
+          roughness={0.25}
+        />
+      </mesh>
+      <mesh
+        rotation={[Math.PI / 2, 0, 0]}
+        position={[0, -0.12, 0]}
+        scale={[1.5, 1.5, 1.5]}
+      >
+        <torusGeometry args={[0.23, 0.018, 8, 32]} />
+        <meshBasicMaterial color="#fda4af" transparent opacity={0.65} />
+      </mesh>
+    </group>
+  )
+}
+
+function BurstEffect({
+  burst,
+  onComplete,
+}: {
+  burst: Burst
+  onComplete: (id: number) => void
+}) {
+  const group = useRef<Group>(null)
+  const ring = useRef<Mesh>(null)
+  const ringMaterial = useRef<MeshBasicMaterial>(null)
+  const materials = useRef<(MeshStandardMaterial | null)[]>([])
+  const age = useRef(0)
+  const completed = useRef(false)
+  const particles = useMemo(
+    () =>
+      Array.from(
+        { length: burst.kind === 'crash' ? 32 : 18 },
+        (_, index) => {
+        const seed = (burst.id + 1) * 127 + (index + 1) * 311
+        const random = (offset: number) => {
+          const value = Math.sin(seed + offset) * 10_000
+          return value - Math.floor(value)
+        }
+        const angle = random(1) * Math.PI * 2
+        const speed = 1.2 + random(2) * 3.2
+        return {
+          velocity: {
+            x: Math.cos(angle) * speed,
+            y: 1 + random(3) * 3,
+            z: Math.sin(angle) * speed,
+          },
+          size: 0.055 + random(4) * 0.09,
+        }
+        },
+      ),
+    [burst.id, burst.kind],
+  )
+  const color = burst.kind === 'crash' ? '#fb7185' : '#fcd34d'
+  const duration = burst.kind === 'crash' ? 1.15 : 0.8
+
+  useFrame((_, delta) => {
+    age.current += delta
+    const progress = Math.min(age.current / duration, 1)
+
+    particles.forEach((particle, index) => {
+      const mesh = group.current?.children[index] as Mesh | undefined
+      if (!mesh) return
+      const time = age.current
+      mesh.position.set(
+        particle.velocity.x * time,
+        particle.velocity.y * time - 2.4 * time * time,
+        particle.velocity.z * time,
+      )
+      mesh.scale.setScalar(particle.size * (1 - progress))
+      const material = materials.current[index]
+      if (material) material.opacity = 1 - progress
+    })
+    if (ring.current) {
+      ring.current.scale.setScalar(0.4 + progress * 4)
+    }
+    if (ringMaterial.current) ringMaterial.current.opacity = 0.8 * (1 - progress)
+
+    if (age.current >= duration && !completed.current) {
+      completed.current = true
+      onComplete(burst.id)
+    }
+  })
+
+  return (
+    <group
+      ref={group}
+      position={[
+        burst.position.x - (BOARD_SIZE - 1) / 2,
+        0.35,
+        burst.position.z - (BOARD_SIZE - 1) / 2,
+      ]}
+    >
+      {particles.map((_, index) => (
+        <mesh key={index}>
+          <sphereGeometry args={[1, 8, 8]} />
+          <meshStandardMaterial
+            ref={(instance) => {
+              materials.current[index] = instance
+            }}
+            color={color}
+            emissive={color}
+            emissiveIntensity={1.5}
+            transparent
+            opacity={1}
+            depthWrite={false}
+          />
+        </mesh>
+      ))}
+      <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.2, 0.035, 8, 32]} />
+        <meshBasicMaterial
+          ref={ringMaterial}
+          color={color}
+          transparent
+          opacity={0.8}
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
+  )
+}
+
+function Board({
+  game,
+  bursts,
+  onBurstComplete,
+}: {
+  game: GameState
+  bursts: Burst[]
+  onBurstComplete: (id: number) => void
+}) {
   return (
     <>
       <color attach="background" args={['#08111f']} />
@@ -112,54 +313,36 @@ function Board({ game }: { game: GameState }) {
         position={[0, -0.1, 0]}
       />
       {game.snake.map((segment, index) => (
-        <mesh
+        <SnakeSegment
           key={`${segment.x}-${segment.z}`}
-          position={[
-            segment.x - (BOARD_SIZE - 1) / 2,
-            0.2,
-            segment.z - (BOARD_SIZE - 1) / 2,
-          ]}
-          castShadow
-        >
-          <boxGeometry args={[0.82, 0.42, 0.82]} />
-          <meshStandardMaterial
-            color={index === 0 ? '#67e8a5' : '#25c982'}
-            emissive={index === 0 ? '#1d9b68' : '#0d6345'}
-            emissiveIntensity={0.45}
-            roughness={0.3}
-          />
-        </mesh>
+          segment={segment}
+          index={index}
+        />
       ))}
-      {game.food && (
-        <mesh
-          position={[
-            game.food.x - (BOARD_SIZE - 1) / 2,
-            0.32,
-            game.food.z - (BOARD_SIZE - 1) / 2,
-          ]}
-        >
-          <sphereGeometry args={[0.3, 20, 16]} />
-          <meshStandardMaterial
-            color="#fb7185"
-            emissive="#be123c"
-            emissiveIntensity={0.65}
-            roughness={0.25}
-          />
-        </mesh>
-      )}
+      {game.food && <FoodOrb food={game.food} />}
+      {bursts.map((burst) => (
+        <BurstEffect
+          key={burst.id}
+          burst={burst}
+          onComplete={onBurstComplete}
+        />
+      ))}
     </>
   )
 }
 
 function SnakePage() {
   const [game, setGame] = useState(() => createGame())
+  const [bursts, setBursts] = useState<Burst[]>([])
   const gameRef = useRef(game)
   const directionRef = useRef(game.direction)
+  const nextBurstId = useRef(0)
 
   const startGame = useCallback(() => {
     const nextGame = createGame('playing')
     gameRef.current = nextGame
     directionRef.current = nextGame.direction
+    setBursts([])
     setGame(nextGame)
   }, [])
 
@@ -180,8 +363,21 @@ function SnakePage() {
     if (game.status !== 'playing') return
 
     const interval = window.setInterval(() => {
-      const nextGame = advanceGame(gameRef.current, directionRef.current)
+      const previousGame = gameRef.current
+      const nextGame = advanceGame(previousGame, directionRef.current)
       gameRef.current = nextGame
+      const burst =
+        nextGame.status === 'over' && previousGame.status !== 'over'
+          ? { position: previousGame.snake[0], kind: 'crash' as const }
+          : nextGame.snake.length > previousGame.snake.length &&
+              previousGame.food
+            ? { position: previousGame.food, kind: 'eat' as const }
+            : null
+      if (burst) {
+        const id = nextBurstId.current
+        nextBurstId.current += 1
+        setBursts((current) => [...current, { ...burst, id }])
+      }
       setGame(nextGame)
     }, TICK_MS)
 
@@ -206,6 +402,10 @@ function SnakePage() {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [changeDirection, startGame])
+
+  const removeBurst = useCallback((id: number) => {
+    setBursts((current) => current.filter((burst) => burst.id !== id))
+  }, [])
 
   const score = game.snake.length - 3
   const gameMessage =
@@ -258,11 +458,21 @@ function SnakePage() {
             dpr={[1, 1.5]}
             gl={{ antialias: true, powerPreference: 'low-power' }}
           >
-            <Board game={game} />
+            <Board
+              game={game}
+              bursts={bursts}
+              onBurstComplete={removeBurst}
+            />
           </Canvas>
 
           {game.status !== 'playing' && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#08111f]/55 p-6 backdrop-blur-[2px]">
+            <div
+              className={`absolute inset-0 flex items-center justify-center p-6 backdrop-blur-[2px] ${
+                game.status === 'over'
+                  ? 'bg-[#08111f]/30'
+                  : 'bg-[#08111f]/55'
+              }`}
+            >
               <div className="flex max-w-sm flex-col items-center text-center">
                 <span className="mb-4 flex size-14 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/10 text-emerald-300">
                   {game.status === 'ready' ? (

@@ -77,6 +77,7 @@ function App() {
         <div className="flex items-center gap-3">
           <Button
             render={<a href="/snake" />}
+            nativeButton={false}
             className="rounded-full px-4"
           >
             <Gamepad2 aria-hidden="true" className="size-4" />
