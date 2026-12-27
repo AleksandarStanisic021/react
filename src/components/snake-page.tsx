@@ -6,10 +6,11 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
-  Gamepad2,
   Home,
   Play,
   RotateCcw,
+  Snowflake,
+  Sparkles,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -290,6 +291,106 @@ function BurstEffect({
   )
 }
 
+function Snowfall() {
+  const flakes = useRef<Group>(null)
+  const snow = useMemo(
+    () =>
+      Array.from({ length: 42 }, (_, index) => ({
+        x: ((index * 37) % 148) / 10 - 7.4,
+        y: 0.7 + ((index * 29) % 48) / 10,
+        z: ((index * 53) % 148) / 10 - 7.4,
+        size: 0.025 + (index % 4) * 0.009,
+        speed: 0.45 + (index % 5) * 0.13,
+      })),
+    [],
+  )
+
+  useFrame(({ clock }, delta) => {
+    flakes.current?.children.forEach((child, index) => {
+      const flake = child as Mesh
+      flake.position.y -= delta * snow[index].speed
+      flake.position.x +=
+        Math.sin(clock.elapsedTime * 0.8 + index) * delta * 0.08
+      if (flake.position.y < 0.4) {
+        flake.position.y = 5.5 + (index % 4) * 0.15
+        flake.position.x = snow[index].x
+      }
+    })
+  })
+
+  return (
+    <group ref={flakes}>
+      {snow.map((flake, index) => (
+        <mesh
+          key={index}
+          position={[flake.x, flake.y, flake.z]}
+          scale={flake.size}
+        >
+          <sphereGeometry args={[1, 6, 6]} />
+          <meshBasicMaterial color="#e0f2fe" transparent opacity={0.75} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+function FestiveBulb({
+  position,
+  color,
+  phase,
+}: {
+  position: [number, number, number]
+  color: string
+  phase: number
+}) {
+  const bulb = useRef<Mesh>(null)
+  const material = useRef<MeshStandardMaterial>(null)
+
+  useFrame(({ clock }) => {
+    const twinkle = (Math.sin(clock.elapsedTime * 3 + phase) + 1) / 2
+    if (bulb.current) bulb.current.scale.setScalar(0.8 + twinkle * 0.3)
+    if (material.current) material.current.emissiveIntensity = 0.4 + twinkle * 1.8
+  })
+
+  return (
+    <mesh ref={bulb} position={position}>
+      <sphereGeometry args={[0.09, 10, 10]} />
+      <meshStandardMaterial
+        ref={material}
+        color={color}
+        emissive={color}
+        emissiveIntensity={1}
+        roughness={0.25}
+      />
+    </mesh>
+  )
+}
+
+function FestiveLights() {
+  const bulbs = useMemo(() => {
+    const colors = ['#ef4444', '#fbbf24', '#22c55e', '#38bdf8']
+
+    return Array.from({ length: 36 }, (_, index) => {
+      const side = Math.floor(index / 9)
+      const along = (index % 9) * 1.8 - 7.2
+      const position: [number, number, number] =
+        side === 0
+          ? [along, 0.14, -7.75]
+          : side === 1
+            ? [7.75, 0.14, along]
+            : side === 2
+              ? [-along, 0.14, 7.75]
+              : [-7.75, 0.14, -along]
+
+      return { position, color: colors[index % colors.length], phase: index * 0.7 }
+    })
+  }, [])
+
+  return bulbs.map((bulb, index) => (
+    <FestiveBulb key={index} {...bulb} />
+  ))
+}
+
 function Board({
   game,
   bursts,
@@ -312,6 +413,8 @@ function Board({
         args={[BOARD_SIZE, BOARD_SIZE, '#24506a', '#1a3047']}
         position={[0, -0.1, 0]}
       />
+      <Snowfall />
+      <FestiveLights />
       {game.snake.map((segment, index) => (
         <SnakeSegment
           key={`${segment.x}-${segment.z}`}
@@ -416,7 +519,13 @@ function SnakePage() {
         : 'Kraj igre'
 
   return (
-    <main className="min-h-screen bg-[#080f1b] px-5 py-6 text-white sm:px-8 sm:py-10">
+    <main
+      className="min-h-screen px-5 py-6 text-white sm:px-8 sm:py-10"
+      style={{
+        background:
+          'radial-gradient(ellipse at 12% 0%, rgba(34, 197, 94, 0.1), transparent 36%), radial-gradient(ellipse at 88% 8%, rgba(239, 68, 68, 0.1), transparent 34%), #080f1b',
+      }}
+    >
       <div className="mx-auto flex w-full max-w-5xl flex-col">
         <header className="mb-8 flex items-center justify-between">
           <a
@@ -426,24 +535,25 @@ function SnakePage() {
             <Home aria-hidden="true" className="size-4" />
             Početna
           </a>
-          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-xs font-medium text-emerald-300">
-            <Gamepad2 aria-hidden="true" className="size-4" />
-            THREE.JS ARCADE
+          <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1.5 text-xs font-medium text-amber-200">
+            <Snowflake aria-hidden="true" className="size-4" />
+            PRAZNIČNA EDICIJA · 2027
           </span>
         </header>
 
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
-              Klasična igra, novo izdanje
+            <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
+              <Sparkles aria-hidden="true" className="size-4" />
+              Novogodišnje izdanje
             </p>
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-              Snake <span className="text-emerald-400">3D</span>
+              Snake <span className="text-emerald-300">3D</span>
             </h1>
           </div>
           <div
             aria-live="polite"
-            className="min-w-28 rounded-2xl border border-white/10 bg-white/5 px-5 py-3 text-right"
+            className="min-w-28 rounded-2xl border border-amber-200/15 bg-white/5 px-5 py-3 text-right"
           >
             <span className="block text-xs font-medium uppercase tracking-wider text-slate-400">
               Rezultat
@@ -452,7 +562,7 @@ function SnakePage() {
           </div>
         </div>
 
-        <div className="relative mx-auto aspect-square w-full max-w-[620px] overflow-hidden rounded-3xl border border-white/10 bg-[#08111f] shadow-2xl shadow-black/40">
+        <div className="relative mx-auto aspect-square w-full max-w-[620px] overflow-hidden rounded-3xl border border-emerald-300/20 bg-[#08111f] shadow-2xl shadow-emerald-950/40">
           <Canvas
             camera={{ position: [0, 18, 15], fov: 38 }}
             dpr={[1, 1.5]}
