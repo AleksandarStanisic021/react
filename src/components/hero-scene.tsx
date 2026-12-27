@@ -356,6 +356,7 @@ function Astronaut({
   reducedMotion: boolean
 }) {
   const astronaut = useRef<Group>(null)
+  const astronautBody = useRef<Group>(null)
 
   useFrame(({ clock, size }) => {
     if (!astronaut.current) return
@@ -366,29 +367,42 @@ function Astronaut({
     const pointerY = reducedMotion ? 0 : pointer.current.y
     const drift = time * path.speed + path.phase
     const sway = time * (path.speed * 1.37 + 0.11) + path.phase * 1.7
+    const depth =
+      path.depth + Math.sin(time * (path.speed * 0.61 + 0.17) + path.phase) * 0.12
+    const baseX =
+      path.side * halfViewportWidth * path.lane +
+      Math.cos(drift) * 0.12 +
+      Math.sin(sway) * 0.08
+    const baseY =
+      Math.sin(drift) * 1.9 +
+      Math.cos(time * (path.speed * 0.83 + 0.13) + path.phase * 1.3) * 0.32
+    const mouseHalfHeight = cameraHalfFovTangent * (5.4 - depth)
+    const mouseX =
+      pointer.current.x * mouseHalfHeight * (size.width / size.height)
+    const mouseY = pointer.current.y * mouseHalfHeight
+    const attraction = reducedMotion ? 0 : 0.2 + (path.id % 4) * 0.05
 
     astronaut.current.position.set(
-      path.side * halfViewportWidth * path.lane +
-        Math.cos(drift) * 0.12 +
-        Math.sin(sway) * 0.08 +
-        pointerX * 0.24,
-      Math.sin(drift) * 1.9 +
-        Math.cos(time * (path.speed * 0.83 + 0.13) + path.phase * 1.3) * 0.32 +
-        pointerY * 0.2,
-      path.depth + Math.sin(time * (path.speed * 0.61 + 0.17) + path.phase) * 0.12,
+      baseX + (mouseX - baseX) * attraction,
+      baseY + (mouseY - baseY) * attraction,
+      depth,
     )
-    astronaut.current.rotation.set(
+    astronaut.current.rotation.set(Math.sin(drift) * 0.08, 0, Math.cos(sway) * 0.08)
+    if (astronautBody.current) {
+      astronautBody.current.rotation.set(
       Math.sin(time * (path.speed * 2.7 + 0.37) + path.phase) * 0.48 +
         pointerY * 0.14,
       time * (path.speed * 1.2 + 0.12) + path.phase + pointerX * 0.2,
       Math.sin(time * (path.speed * 2.1 + 0.25) + path.phase * 1.4) * 0.58 +
         pointerX * 0.18,
-    )
+      )
+    }
     astronaut.current.scale.setScalar(path.scale)
   })
 
   return (
     <group ref={astronaut}>
+      <group ref={astronautBody}>
       <mesh position={[0, 0.15, 0]}>
         <sphereGeometry args={[0.072, 16, 12]} />
         <meshStandardMaterial color="#f8fafc" metalness={0.18} roughness={0.25} />
@@ -441,6 +455,7 @@ function Astronaut({
         <boxGeometry args={[0.045, 0.025, 0.06]} />
         <meshStandardMaterial color={path.suitColor} metalness={0.22} roughness={0.38} />
       </mesh>
+      </group>
     </group>
   )
 }
