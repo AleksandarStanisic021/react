@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowUpRight,
+  Compass,
   Gamepad2,
   Layers3,
   Moon,
@@ -14,6 +15,7 @@ import type { PointerPosition } from '@/components/hero-scene'
 const technologies = ['React 19', 'TypeScript', 'Tailwind CSS 4', 'shadcn/ui']
 const HeroCanvas = lazy(() => import('@/components/hero-canvas'))
 const SnakePage = lazy(() => import('@/components/snake-page'))
+const TempleGame = lazy(() => import('@/components/temple-game'))
 
 function App() {
   const [isDark, setIsDark] = useState(() =>
@@ -65,6 +67,20 @@ function App() {
     )
   }
 
+  if (window.location.pathname.replace(/\/+$/, '') === '/adventure') {
+    return (
+      <Suspense
+        fallback={
+          <main className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">
+            Učitavanje igre...
+          </main>
+        }
+      >
+        <TempleGame />
+      </Suspense>
+    )
+  }
+
   return (
     <div className="min-h-screen overflow-hidden bg-background text-foreground">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6 sm:px-10">
@@ -74,14 +90,23 @@ function App() {
           </span>
           <span>starter<span className="text-primary">.ui</span></span>
         </a>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <Button
             render={<a href="/snake" />}
             nativeButton={false}
-            className="rounded-full px-4"
+            className="rounded-full px-3 sm:px-4"
           >
             <Gamepad2 aria-hidden="true" className="size-4" />
-            Igraj Snake 3D
+            <span className="hidden sm:inline">Igraj Snake 3D</span>
+          </Button>
+          <Button
+            render={<a href="/adventure" />}
+            nativeButton={false}
+            variant="outline"
+            className="rounded-full px-3 sm:px-4"
+          >
+            <Compass aria-hidden="true" className="size-4" />
+            <span className="hidden sm:inline">3D avantura</span>
           </Button>
           <Button
             type="button"
