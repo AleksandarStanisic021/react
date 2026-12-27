@@ -12,12 +12,14 @@ import {
   ArrowRight,
   ArrowUp,
   Compass,
+  DoorOpen,
   Gamepad2,
   Gem,
   Heart,
   Home,
   Play,
   RotateCcw,
+  TriangleAlert,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -397,12 +399,25 @@ function TempleGame() {
   }, [move, startGame])
 
   const collected = RELICS.length - game.relics.length
+  const remaining = RELICS.length - collected
   const message =
     game.status === 'ready'
       ? 'Hram te čeka'
       : game.status === 'won'
         ? 'Relikvije su tvoje!'
         : 'Avantura je završena'
+  const objective =
+    game.status === 'won'
+      ? 'Uspešno si pronašao izlaz.'
+      : remaining === 0
+        ? 'Sve relikvije su tvoje — uđi u ljubičasti portal!'
+        : `Pronađi još ${remaining} ${remaining === 1 ? 'relikviju' : 'relikvije'}, pa idi do portala.`
+  const overlayDescription =
+    game.status === 'ready'
+      ? 'Sakupi sva 3 kristala, izbegavaj crvene zamke i uđi u ljubičasti portal.'
+      : game.status === 'won'
+        ? 'Sakupio si sve relikvije i pronašao izlaz iz hrama.'
+        : 'Izgubio si sve živote. Pokušaj ponovo i pazi na crvene zamke.'
 
   return (
     <main className="min-h-screen bg-[#100e0b] px-5 py-6 text-amber-50 sm:px-8 sm:py-10">
@@ -443,31 +458,79 @@ function TempleGame() {
           <div className="flex gap-3">
             <div
               aria-live="polite"
-              className="rounded-2xl border border-cyan-200/15 bg-white/5 px-4 py-3 text-center"
+              className="min-w-28 rounded-2xl border border-cyan-200/20 bg-cyan-300/5 px-4 py-3"
             >
-              <Gem aria-hidden="true" className="mx-auto mb-1 size-4 text-cyan-300" />
-              <span className="text-lg font-semibold tabular-nums">
-                {collected}/{RELICS.length}
+              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-cyan-100/60">
+                Relikvije
+              </span>
+              <span className="flex items-center gap-2 text-lg font-semibold tabular-nums">
+                <Gem aria-hidden="true" className="size-4 text-cyan-300" />
+                {collected} <span className="text-sm text-cyan-100/40">/ {RELICS.length}</span>
               </span>
             </div>
             <div
               aria-label={`${game.lives} preostala života`}
-              className="flex items-center gap-1 rounded-2xl border border-rose-200/15 bg-white/5 px-4 py-3"
+              className="rounded-2xl border border-rose-200/15 bg-rose-300/5 px-4 py-3"
             >
-              {Array.from({ length: 3 }, (_, index) => (
-                <Heart
-                  key={index}
-                  aria-hidden="true"
-                  className={`size-4 ${index < game.lives ? 'fill-rose-400 text-rose-400' : 'text-slate-600'}`}
-                />
-              ))}
+              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-rose-100/60">
+                Životi
+              </span>
+              <span className="flex items-center gap-1">
+                {Array.from({ length: 3 }, (_, index) => (
+                  <Heart
+                    key={index}
+                    aria-hidden="true"
+                    className={`size-4 ${index < game.lives ? 'fill-rose-400 text-rose-400' : 'text-slate-600'}`}
+                  />
+                ))}
+              </span>
             </div>
           </div>
         </div>
 
+        <section
+          aria-label="Cilj igre"
+          className="mx-auto mb-4 w-full max-w-[620px] rounded-2xl border border-amber-200/15 bg-amber-300/[0.06] p-4 sm:p-5"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300/70">
+                Tvoj sledeći cilj
+              </p>
+              <p aria-live="polite" className="text-sm font-medium leading-6 text-amber-50 sm:text-base">
+                {objective}
+              </p>
+            </div>
+            <span className="shrink-0 rounded-full border border-amber-200/15 bg-black/20 px-2.5 py-1 text-xs font-semibold text-amber-100/70">
+              {collected === RELICS.length ? '2. korak' : '1. korak'}
+            </span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Pronađene relikvije"
+            aria-valuemin={0}
+            aria-valuemax={RELICS.length}
+            aria-valuenow={collected}
+            className="mt-3 h-1.5 overflow-hidden rounded-full bg-black/30"
+          >
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-300 transition-[width] duration-300"
+              style={{ width: `${(collected / RELICS.length) * 100}%` }}
+            />
+          </div>
+          <div className="mt-2 flex justify-between text-[11px] font-medium text-amber-50/50">
+            <span className={collected === RELICS.length ? 'text-emerald-300' : ''}>
+              1. Sakupi 3 kristala
+            </span>
+            <span className={collected === RELICS.length ? 'text-amber-200' : ''}>
+              2. Uđi u portal
+            </span>
+          </div>
+        </section>
+
         <div className="relative mx-auto aspect-square w-full max-w-[620px] overflow-hidden rounded-3xl border border-amber-200/20 bg-[#100e0b] shadow-2xl shadow-amber-950/30">
           <Canvas
-            camera={{ position: [0, 12, 12], fov: 38 }}
+            camera={{ position: [0, 13, 11], fov: 36 }}
             dpr={[1, 1.5]}
             gl={{ antialias: true, powerPreference: 'low-power' }}
           >
@@ -486,8 +549,14 @@ function TempleGame() {
                 </span>
                 <h2 className="text-2xl font-semibold">{message}</h2>
                 <p className="mt-2 text-sm leading-6 text-amber-50/70">
-                  Pronađi tri relikvije, izbegni zamke i otvori portal na izlazu.
+                  {overlayDescription}
                 </p>
+                {game.status === 'ready' && (
+                  <p className="mt-2 text-xs leading-5 text-amber-50/50">
+                    Kreći se strelicama ili tasterima W A S D. Na telefonu
+                    koristi strelice ispod table.
+                  </p>
+                )}
                 <Button
                   type="button"
                   onClick={startGame}
@@ -501,11 +570,48 @@ function TempleGame() {
           )}
         </div>
 
-        <footer className="mx-auto mt-6 flex w-full max-w-[620px] flex-wrap items-center justify-between gap-5">
-          <p className="text-sm text-amber-50/60">
-            Strelice ili <span className="text-amber-50">W A S D</span> za kretanje
-          </p>
-          <div className="grid grid-cols-3 gap-1.5" aria-label="Kontrole igre">
+        <section
+          aria-label="Legenda"
+          className="mx-auto mt-5 w-full max-w-[620px]"
+        >
+          <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-amber-100/50">
+            Šta vidiš na tabli
+          </h2>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="rounded-xl border border-amber-100/10 bg-white/[0.035] p-3">
+              <Compass aria-hidden="true" className="mb-2 size-4 text-amber-300" />
+              <p className="text-xs font-semibold">Istraživač</p>
+              <p className="mt-1 text-[11px] leading-4 text-amber-50/50">To si ti — pomeraj ga po hramu.</p>
+            </div>
+            <div className="rounded-xl border border-cyan-200/15 bg-cyan-300/[0.04] p-3">
+              <Gem aria-hidden="true" className="mb-2 size-4 text-cyan-300" />
+              <p className="text-xs font-semibold">Kristal</p>
+              <p className="mt-1 text-[11px] leading-4 text-amber-50/50">Pokupi sva 3 pre izlaza.</p>
+            </div>
+            <div className="rounded-xl border border-rose-200/15 bg-rose-300/[0.04] p-3">
+              <TriangleAlert aria-hidden="true" className="mb-2 size-4 text-rose-400" />
+              <p className="text-xs font-semibold">Zamka</p>
+              <p className="mt-1 text-[11px] leading-4 text-amber-50/50">Crvene bodlje oduzimaju život.</p>
+            </div>
+            <div className="rounded-xl border border-violet-200/15 bg-violet-300/[0.04] p-3">
+              <DoorOpen aria-hidden="true" className="mb-2 size-4 text-violet-300" />
+              <p className="text-xs font-semibold">Portal</p>
+              <p className="mt-1 text-[11px] leading-4 text-amber-50/50">Ljubičasti izlaz — cilj igre.</p>
+            </div>
+          </div>
+        </section>
+
+        <footer className="mx-auto mt-4 flex w-full max-w-[620px] flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.035] p-4">
+          <div>
+            <h2 className="text-sm font-semibold">Kako se krećeš?</h2>
+            <p className="mt-1 text-xs leading-5 text-amber-50/55">
+              Tastatura: <span className="text-amber-50">strelice</span> ili{' '}
+              <span className="text-amber-50">W A S D</span>
+              <br />
+              Telefon: dodirni strelice
+            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-1.5" aria-label="Kontrole kretanja">
             <span />
             <Button
               type="button"
