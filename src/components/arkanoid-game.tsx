@@ -45,6 +45,12 @@ type GameModel = {
   keys: Set<string>
 }
 
+type BrickCollision = {
+  brick: Brick
+  time: number
+  axis: 'horizontal' | 'vertical'
+}
+
 function createBricks(): Brick[] {
   return Array.from({ length: BRICK_ROWS * BRICK_COLUMNS }, (_, index) => {
     const column = index % BRICK_COLUMNS
@@ -69,6 +75,67 @@ function createGame(): GameModel {
     bricks: createBricks(),
     keys: new Set(),
   }
+}
+
+function findBrickCollision(
+  bricks: Brick[],
+  startX: number,
+  startY: number,
+  movementX: number,
+  movementY: number,
+): BrickCollision | null {
+  let nearestCollision: BrickCollision | null = null
+
+  for (const brick of bricks) {
+    if (!brick.alive) continue
+
+    const left = brick.x - BALL_RADIUS
+    const right = brick.x + BRICK_WIDTH + BALL_RADIUS
+    const top = brick.y - BALL_RADIUS
+    const bottom = brick.y + BRICK_HEIGHT + BALL_RADIUS
+    let entryX = Number.NEGATIVE_INFINITY
+    let exitX = Number.POSITIVE_INFINITY
+    let entryY = Number.NEGATIVE_INFINITY
+    let exitY = Number.POSITIVE_INFINITY
+
+    if (movementX === 0) {
+      if (startX < left || startX > right) continue
+    } else {
+      const firstX = (left - startX) / movementX
+      const secondX = (right - startX) / movementX
+      entryX = Math.min(firstX, secondX)
+      exitX = Math.max(firstX, secondX)
+    }
+
+    if (movementY === 0) {
+      if (startY < top || startY > bottom) continue
+    } else {
+      const firstY = (top - startY) / movementY
+      const secondY = (bottom - startY) / movementY
+      entryY = Math.min(firstY, secondY)
+      exitY = Math.max(firstY, secondY)
+    }
+
+    const entry = Math.max(entryX, entryY)
+    const exit = Math.min(exitX, exitY)
+    if (entry > exit || exit < 0 || entry > 1) continue
+
+    const alreadyOverlapping = entry < 0
+    const axis = alreadyOverlapping
+      ? Math.min(startX - left, right - startX) <
+        Math.min(startY - top, bottom - startY)
+        ? 'horizontal'
+        : 'vertical'
+      : entryX > entryY
+        ? 'horizontal'
+        : 'vertical'
+    const time = Math.max(entry, 0)
+
+    if (nearestCollision && time >= nearestCollision.time) continue
+    nearestCollision = { brick, time, axis }
+  }
+
+  return nearestCollision
 }
 
 function drawGame(context: CanvasRenderingContext2D, game: GameModel) {
@@ -241,8 +308,12 @@ function ArkanoidGame() {
           Math.min(WIDTH - PADDLE_WIDTH / 2, game.paddleX),
         )
 
-        game.ballX += game.ballVX * delta
-        game.ballY += game.ballVY * delta
+        const previousBallX = game.ballX
+        const previousBallY = game.ballY
+        const movementX = game.ballVX * delta
+        const movementY = game.ballVY * delta
+        game.ballX += movementX
+        game.ballY += movementY
 
         if (game.ballX - BALL_RADIUS < 0) {
           game.ballX = BALL_RADIUS
@@ -272,22 +343,23 @@ function ArkanoidGame() {
           game.ballVY = -Math.cos(angle) * speed
         }
 
-        const hitBrick = game.bricks.find((brick) => {
-          if (!brick.alive) return false
-          const closestX = Math.max(brick.x, Math.min(game.ballX, brick.x + BRICK_WIDTH))
-          const closestY = Math.max(brick.y, Math.min(game.ballY, brick.y + BRICK_HEIGHT))
-          const dx = game.ballX - closestX
-          const dy = game.ballY - closestY
-          return dx * dx + dy * dy < BALL_RADIUS * BALL_RADIUS
-        })
-        if (hitBrick) {
-          hitBrick.alive = false
-          const brickCenterX = hitBrick.x + BRICK_WIDTH / 2
-          const brickCenterY = hitBrick.y + BRICK_HEIGHT / 2
-          if (Math.abs(game.ballX - brickCenterX) > Math.abs(game.ballY - brickCenterY)) {
-            game.ballVX *= -1
+        const collision = findBrickCollision(
+          game.bricks,
+          previousBallX,
+          previousBallY,
+          movementX,
+          movementY,
+        )
+        if (collision) {
+          collision.brick.alive = false
+          game.ballX = previousBallX + movementX * collision.time
+          game.ballY = previousBallY + movementY * collision.time
+          if (collision.axis === 'horizontal') {
+            game.ballVX =
+              movementX > 0 ? -Math.abs(game.ballVX) : Math.abs(game.ballVX)
           } else {
-            game.ballVY *= -1
+            game.ballVY =
+              movementY > 0 ? -Math.abs(game.ballVY) : Math.abs(game.ballVY)
           }
           setScore((current) => current + 10)
           if (game.bricks.every((brick) => !brick.alive)) {
