@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowUpRight,
+  CircleDot,
   Compass,
   Gamepad2,
   Layers3,
@@ -16,6 +17,7 @@ const technologies = ['React 19', 'TypeScript', 'Tailwind CSS 4', 'shadcn/ui']
 const HeroCanvas = lazy(() => import('@/components/hero-canvas'))
 const SnakePage = lazy(() => import('@/components/snake-page'))
 const TempleGame = lazy(() => import('@/components/temple-game'))
+const ArkanoidGame = lazy(() => import('@/components/arkanoid-game'))
 
 function App() {
   const [isDark, setIsDark] = useState(() =>
@@ -81,6 +83,20 @@ function App() {
     )
   }
 
+  if (window.location.pathname.replace(/\/+$/, '') === '/arkanoid') {
+    return (
+      <Suspense
+        fallback={
+          <main className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">
+            Učitavanje igre...
+          </main>
+        }
+      >
+        <ArkanoidGame />
+      </Suspense>
+    )
+  }
+
   return (
     <div className="home-page min-h-screen overflow-hidden bg-background text-foreground">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6 sm:px-10">
@@ -109,6 +125,16 @@ function App() {
           >
             <Compass aria-hidden="true" className="size-4" />
             <span className="hidden sm:inline">3D avantura</span>
+          </Button>
+          <Button
+            render={<a href="/arkanoid" target="_blank" rel="noreferrer" />}
+            nativeButton={false}
+            variant="outline"
+            aria-label="Otvori Arkanoid u novom prozoru"
+            className="rounded-full px-3 sm:px-4"
+          >
+            <CircleDot aria-hidden="true" className="size-4" />
+            <span className="hidden sm:inline">Arkanoid</span>
           </Button>
           <Button
             type="button"
