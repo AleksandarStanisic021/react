@@ -121,14 +121,14 @@ function findBrickCollision(
     if (entry > exit || exit < 0 || entry > 1) continue
 
     const alreadyOverlapping = entry < 0
-    const axis = alreadyOverlapping
-      ? Math.min(startX - left, right - startX) <
-        Math.min(startY - top, bottom - startY)
-        ? 'horizontal'
-        : 'vertical'
-      : entryX > entryY
-        ? 'horizontal'
-        : 'vertical'
+    let axis: BrickCollision['axis']
+    if (alreadyOverlapping) {
+      const overlapX = Math.min(startX - left, right - startX)
+      const overlapY = Math.min(startY - top, bottom - startY)
+      axis = overlapX < overlapY ? 'horizontal' : 'vertical'
+    } else {
+      axis = entryX > entryY ? 'horizontal' : 'vertical'
+    }
     const time = Math.max(entry, 0)
 
     if (nearestCollision && time >= nearestCollision.time) continue
