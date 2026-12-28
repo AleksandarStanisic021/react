@@ -140,6 +140,7 @@ function ArkanoidGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const gameRef = useRef<GameModel>(createGame())
   const statusRef = useRef<GameStatus>('ready')
+  const livesRef = useRef(3)
   const [status, setStatus] = useState<GameStatus>('ready')
   const [score, setScore] = useState(0)
   const [lives, setLives] = useState(3)
@@ -152,6 +153,7 @@ function ArkanoidGame() {
   const startGame = useCallback(() => {
     if (statusRef.current === 'over' || statusRef.current === 'won') {
       gameRef.current = createGame()
+      livesRef.current = 3
       setScore(0)
       setLives(3)
     }
@@ -277,7 +279,8 @@ function ArkanoidGame() {
         }
 
         if (game.ballY - BALL_RADIUS > HEIGHT) {
-          const nextLives = lives - 1
+          const nextLives = livesRef.current - 1
+          livesRef.current = nextLives
           setLives(nextLives)
           if (nextLives === 0) {
             updateStatus('over')
@@ -308,7 +311,7 @@ function ArkanoidGame() {
       window.removeEventListener('keydown', handleKeyDown)
       window.removeEventListener('keyup', handleKeyUp)
     }
-  }, [lives, startGame, updateStatus])
+  }, [startGame, updateStatus])
 
   const message =
     status === 'ready'
