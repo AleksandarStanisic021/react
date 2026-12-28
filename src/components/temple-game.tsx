@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  CircleDot,
   Compass,
   DoorOpen,
   Gamepad2,
@@ -438,6 +439,14 @@ function TempleGame() {
             >
               <Gamepad2 aria-hidden="true" className="size-4" />
               <span className="hidden sm:inline">Snake 3D</span>
+            </a>
+            <a
+              href="/arkanoid"
+              aria-label="Otvori Arkanoid"
+              className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-amber-100/70 transition-colors hover:text-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+            >
+              <CircleDot aria-hidden="true" className="size-4" />
+              <span className="hidden sm:inline">Arkanoid</span>
             </a>
             <span className="hidden items-center gap-2 rounded-full border border-amber-300/20 bg-amber-300/10 px-3 py-1.5 text-xs font-medium text-amber-200 sm:inline-flex">
               <Compass aria-hidden="true" className="size-4" />
