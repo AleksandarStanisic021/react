@@ -182,6 +182,7 @@ function ArkanoidGame() {
 
     const handlePointerMove = (event: PointerEvent) => {
       if (controlModeRef.current !== 'pointer') return
+      if (event.pointerType === 'mouse' && event.buttons === 0) return
       const bounds = canvas.getBoundingClientRect()
       const pointerX = ((event.clientX - bounds.left) / bounds.width) * WIDTH
       gameRef.current.paddleX = Math.max(
