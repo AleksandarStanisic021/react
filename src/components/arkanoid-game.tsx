@@ -140,6 +140,7 @@ function ArkanoidGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const gameRef = useRef<GameModel>(createGame())
   const statusRef = useRef<GameStatus>('ready')
+  const controlModeRef = useRef<'keyboard' | 'pointer'>('pointer')
   const livesRef = useRef(3)
   const [status, setStatus] = useState<GameStatus>('ready')
   const [score, setScore] = useState(0)
@@ -180,6 +181,7 @@ function ArkanoidGame() {
     }
 
     const handlePointerMove = (event: PointerEvent) => {
+      if (controlModeRef.current !== 'pointer') return
       const bounds = canvas.getBoundingClientRect()
       const pointerX = ((event.clientX - bounds.left) / bounds.width) * WIDTH
       gameRef.current.paddleX = Math.max(
@@ -188,10 +190,16 @@ function ArkanoidGame() {
       )
     }
 
+    const handlePointerDown = (event: PointerEvent) => {
+      controlModeRef.current = 'pointer'
+      handlePointerMove(event)
+    }
+
     const handleKeyDown = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase()
       if (['arrowleft', 'arrowright', 'a', 'd'].includes(key)) {
         event.preventDefault()
+        controlModeRef.current = 'keyboard'
         gameRef.current.keys.add(key)
       } else if (
         (key === 'enter' || key === ' ') &&
@@ -204,6 +212,14 @@ function ArkanoidGame() {
 
     const handleKeyUp = (event: KeyboardEvent) => {
       gameRef.current.keys.delete(event.key.toLowerCase())
+    }
+
+    const clearKeys = () => {
+      gameRef.current.keys.clear()
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) clearKeys()
     }
 
     const animate = (time: number) => {
@@ -301,15 +317,21 @@ function ArkanoidGame() {
     frameId = window.requestAnimationFrame(animate)
     window.addEventListener('resize', resizeCanvas)
     canvas.addEventListener('pointermove', handlePointerMove)
+    canvas.addEventListener('pointerdown', handlePointerDown)
     window.addEventListener('keydown', handleKeyDown)
     window.addEventListener('keyup', handleKeyUp)
+    window.addEventListener('blur', clearKeys)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
       window.cancelAnimationFrame(frameId)
       window.removeEventListener('resize', resizeCanvas)
       canvas.removeEventListener('pointermove', handlePointerMove)
+      canvas.removeEventListener('pointerdown', handlePointerDown)
       window.removeEventListener('keydown', handleKeyDown)
       window.removeEventListener('keyup', handleKeyUp)
+      window.removeEventListener('blur', clearKeys)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
   }, [startGame, updateStatus])
 
@@ -425,7 +447,8 @@ function ArkanoidGame() {
           <div>
             <h2 className="text-sm font-semibold">Kako se igra?</h2>
             <p className="mt-1 text-xs leading-5 text-slate-400">
-              Koristi strelice ili A / D, ili pomeraj miš/prst preko table.
+              Tastatura: strelice ili A / D. Miš ili dodir: klikni i prevlači
+              po tabli.
             </p>
           </div>
           <div className="flex items-center gap-2" aria-hidden="true">
