@@ -14,8 +14,8 @@ import { Button } from '@/components/ui/button'
 const WIDTH = 960
 const HEIGHT = 540
 const GROUND_Y = 438
-const PLAYER_X = 132
-const PLAYER_WIDTH = 62
+const PLAYER_X = 128
+const PLAYER_WIDTH = 70
 const PLAYER_HEIGHT = 78
 const GRAVITY = 2050
 const JUMP_POWER = 760
@@ -126,59 +126,70 @@ function drawPlayer(
 
   context.fillStyle = 'rgba(28, 54, 91, 0.2)'
   context.beginPath()
-  context.ellipse(x + 31, GROUND_Y + 5, running ? 33 : 20, 6, 0, 0, Math.PI * 2)
+  context.ellipse(x + 35, GROUND_Y + 5, running ? 36 : 22, 6, 0, 0, Math.PI * 2)
   context.fill()
 
   context.fillStyle = '#f2a274'
   context.strokeStyle = '#f2a274'
   context.lineCap = 'round'
-  context.lineWidth = 11
+  context.lineWidth = 15
   context.beginPath()
   context.moveTo(x + 18, y + 32)
-  context.lineTo(x + 10 - stride * 0.45, y + 43)
-  context.lineTo(x + 17 - stride, y + 54)
-  context.moveTo(x + 46, y + 32)
-  context.lineTo(x + 54 + stride * 0.45, y + 43)
-  context.lineTo(x + 48 + stride, y + 54)
+  context.lineTo(x + 11 - stride * 0.45, y + 43)
+  context.lineTo(x + 18 - stride, y + 54)
+  context.moveTo(x + 52, y + 32)
+  context.lineTo(x + 59 + stride * 0.45, y + 43)
+  context.lineTo(x + 52 + stride, y + 54)
   context.stroke()
 
   context.fillStyle = '#f2a274'
   context.beginPath()
-  context.arc(x + 10 - stride * 0.45, y + 42, 8, 0, Math.PI * 2)
-  context.arc(x + 54 + stride * 0.45, y + 42, 8, 0, Math.PI * 2)
+  context.arc(x + 11 - stride * 0.45, y + 42, 9, 0, Math.PI * 2)
+  context.arc(x + 59 + stride * 0.45, y + 42, 9, 0, Math.PI * 2)
   context.fill()
 
   context.fillStyle = '#e60012'
   context.shadowColor = 'rgba(170, 0, 14, 0.24)'
   context.shadowBlur = 12
   context.beginPath()
-  context.moveTo(x + 15, y + 31)
-  context.quadraticCurveTo(x + 18, y + 26, x + 25, y + 27)
-  context.lineTo(x + 43, y + 27)
-  context.quadraticCurveTo(x + 51, y + 28, x + 50, y + 35)
-  context.lineTo(x + 44, y + 56)
-  context.quadraticCurveTo(x + 31, y + 61, x + 18, y + 56)
+  context.moveTo(x + 13, y + 32)
+  context.quadraticCurveTo(x + 17, y + 25, x + 26, y + 27)
+  context.lineTo(x + 47, y + 27)
+  context.quadraticCurveTo(x + 55, y + 28, x + 56, y + 35)
+  context.lineTo(x + 49, y + 56)
+  context.quadraticCurveTo(x + 34, y + 62, x + 19, y + 56)
   context.closePath()
   context.fill()
   context.shadowBlur = 0
 
+  context.fillStyle = '#f2a274'
+  context.beginPath()
+  context.ellipse(x + 13, y + 36, 10, 11, -0.15, 0, Math.PI * 2)
+  context.ellipse(x + 57, y + 36, 10, 11, 0.15, 0, Math.PI * 2)
+  context.fill()
+  context.fillStyle = 'rgba(255, 220, 190, 0.75)'
+  context.beginPath()
+  context.ellipse(x + 10, y + 33, 3, 5, -0.3, 0, Math.PI * 2)
+  context.ellipse(x + 60, y + 33, 3, 5, 0.3, 0, Math.PI * 2)
+  context.fill()
+
   context.fillStyle = 'rgba(255, 255, 255, 0.65)'
   context.beginPath()
-  context.moveTo(x + 20, y + 35)
-  context.quadraticCurveTo(x + 31, y + 31, x + 44, y + 35)
+  context.moveTo(x + 18, y + 35)
+  context.quadraticCurveTo(x + 34, y + 31, x + 51, y + 35)
   context.strokeStyle = context.fillStyle
   context.lineWidth = 2
   context.stroke()
   context.beginPath()
-  context.moveTo(x + 31, y + 37)
-  context.lineTo(x + 31, y + 52)
+  context.moveTo(x + 34, y + 37)
+  context.lineTo(x + 34, y + 52)
   context.stroke()
 
   context.fillStyle = '#1769d2'
-  roundedRect(context, x + 18, y + 53, 28, 11, 4)
+  roundedRect(context, x + 20, y + 53, 30, 11, 4)
   context.fillStyle = '#ffd52e'
-  roundedRect(context, x + 23, y + 56, 4, 4, 2)
-  roundedRect(context, x + 37, y + 56, 4, 4, 2)
+  roundedRect(context, x + 25, y + 56, 4, 4, 2)
+  roundedRect(context, x + 41, y + 56, 4, 4, 2)
 
   context.fillStyle = '#f2a274'
   context.fillRect(x + 29, y + 22, 12, 9)
@@ -202,24 +213,24 @@ function drawPlayer(
   context.fill()
 
   context.fillStyle = '#1769d2'
-  roundedRect(context, x + 20, y + 62, 12, 11, 4)
-  roundedRect(context, x + 34, y + 62, 12, 11, 4)
+  roundedRect(context, x + 22, y + 62, 13, 11, 4)
+  roundedRect(context, x + 37, y + 62, 13, 11, 4)
   context.strokeStyle = '#f2a274'
   context.lineWidth = 8
   context.lineCap = 'round'
   context.beginPath()
-  context.moveTo(x + 25, y + 69)
-  context.lineTo(x + 23 - stride, y + 74)
-  context.moveTo(x + 40, y + 69)
-  context.lineTo(x + 42 + stride, y + 74)
+  context.moveTo(x + 28, y + 69)
+  context.lineTo(x + 26 - stride, y + 74)
+  context.moveTo(x + 44, y + 69)
+  context.lineTo(x + 46 + stride, y + 74)
   context.stroke()
   context.strokeStyle = '#e60012'
   context.lineWidth = 6
   context.beginPath()
-  context.moveTo(x + 19 - stride, y + 75)
-  context.lineTo(x + 28 - stride, y + 75)
-  context.moveTo(x + 39 + stride, y + 75)
-  context.lineTo(x + 48 + stride, y + 75)
+  context.moveTo(x + 22 - stride, y + 75)
+  context.lineTo(x + 32 - stride, y + 75)
+  context.moveTo(x + 43 + stride, y + 75)
+  context.lineTo(x + 53 + stride, y + 75)
   context.stroke()
 }
 
