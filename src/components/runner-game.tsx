@@ -14,9 +14,9 @@ import { Button } from '@/components/ui/button'
 const WIDTH = 960
 const HEIGHT = 540
 const GROUND_Y = 438
-const PLAYER_X = 128
-const PLAYER_WIDTH = 70
-const PLAYER_HEIGHT = 78
+const PLAYER_X = 112
+const PLAYER_WIDTH = 90
+const PLAYER_HEIGHT = 112
 const GRAVITY = 2050
 const JUMP_POWER = 760
 
@@ -125,19 +125,19 @@ function drawPlayer(
   const phase = game.distance / 22
   const leftStep = Math.sin(phase)
   const rightStep = Math.sin(phase + Math.PI)
-  const leftLift = airborne ? 10 : Math.max(0, leftStep) * 8
-  const rightLift = airborne ? 7 : Math.max(0, rightStep) * 8
-  const leftArmSwing = airborne ? -7 : leftStep * 8
-  const rightArmSwing = airborne ? 7 : rightStep * 8
+  const leftLift = airborne ? 12 : Math.max(0, leftStep) * 10
+  const rightLift = airborne ? 9 : Math.max(0, rightStep) * 10
+  const leftArmSwing = airborne ? -9 : leftStep * 9
+  const rightArmSwing = airborne ? 9 : rightStep * 9
   const x = PLAYER_X
-  const y = game.playerY + (grounded ? Math.abs(Math.sin(phase * 2)) * 1.2 : 0)
+  const y = game.playerY + (grounded ? Math.abs(Math.sin(phase * 2)) * 1.5 : 0)
 
   context.fillStyle = 'rgba(28, 54, 91, 0.2)'
   context.beginPath()
   context.ellipse(
-    x + 35,
+    x + 45,
     GROUND_Y + 5,
-    grounded ? 36 : 22,
+    grounded ? 42 : 25,
     6,
     0,
     0,
@@ -147,151 +147,143 @@ function drawPlayer(
 
   const riseStretch =
     airborne && game.velocityY < 0
-      ? Math.min(-game.velocityY / JUMP_POWER, 1) * 0.08
+      ? Math.min(-game.velocityY / JUMP_POWER, 1) * 0.1
       : 0
   context.save()
-  context.translate(x + 35, y + PLAYER_HEIGHT)
+  context.translate(x + 45, y + PLAYER_HEIGHT)
   context.rotate(
-    airborne ? (game.velocityY < 0 ? -0.06 : 0.06) : Math.sin(phase) * 0.015,
+    airborne ? (game.velocityY < 0 ? -0.08 : 0.08) : Math.sin(phase) * 0.02,
   )
-  context.scale(1 + game.landing * 0.08, 1 + riseStretch - game.landing * 0.16)
-  context.translate(-(x + 35), -(y + PLAYER_HEIGHT))
+  context.scale(1 + game.landing * 0.1, 1 + riseStretch - game.landing * 0.18)
+  context.translate(-(x + 45), -(y + PLAYER_HEIGHT))
 
   context.fillStyle = '#f2a274'
   context.strokeStyle = '#f2a274'
   context.lineCap = 'round'
-  context.lineWidth = 15
+  context.lineJoin = 'round'
+  context.lineWidth = 16
   context.beginPath()
-  context.moveTo(x + 18, y + 32)
+  context.moveTo(x + 23, y + 38)
   context.lineTo(
-    x + 11 + leftArmSwing * 0.45,
-    airborne ? y + 24 : y + 43 + Math.cos(phase) * 3,
+    x + 14 + leftArmSwing * 0.45,
+    airborne ? y + 28 : y + 49 + Math.cos(phase) * 4,
   )
   context.lineTo(
-    x + 18 + leftArmSwing,
-    airborne ? y + 16 : y + 54 + Math.sin(phase) * 3,
+    x + 20 + leftArmSwing,
+    airborne ? y + 15 : y + 65 + Math.sin(phase) * 4,
   )
-  context.moveTo(x + 52, y + 32)
+  context.moveTo(x + 67, y + 38)
   context.lineTo(
-    x + 59 + rightArmSwing * 0.45,
-    airborne ? y + 24 : y + 43 + Math.cos(phase + Math.PI) * 3,
+    x + 76 + rightArmSwing * 0.45,
+    airborne ? y + 28 : y + 49 + Math.cos(phase + Math.PI) * 4,
   )
   context.lineTo(
-    x + 52 + rightArmSwing,
-    airborne ? y + 16 : y + 54 + Math.sin(phase + Math.PI) * 3,
+    x + 70 + rightArmSwing,
+    airborne ? y + 15 : y + 65 + Math.sin(phase + Math.PI) * 4,
   )
   context.stroke()
-
-  context.fillStyle = '#f2a274'
-  context.beginPath()
-  context.arc(
-    x + 11 + leftArmSwing * 0.45,
-    airborne ? y + 24 : y + 42 + Math.cos(phase) * 3,
-    9,
-    0,
-    Math.PI * 2,
-  )
-  context.arc(
-    x + 59 + rightArmSwing * 0.45,
-    airborne ? y + 24 : y + 42 + Math.cos(phase + Math.PI) * 3,
-    9,
-    0,
-    Math.PI * 2,
-  )
-  context.fill()
 
   context.fillStyle = '#e60012'
   context.shadowColor = 'rgba(170, 0, 14, 0.24)'
   context.shadowBlur = 12
   context.beginPath()
-  context.moveTo(x + 13, y + 32)
-  context.quadraticCurveTo(x + 17, y + 25, x + 26, y + 27)
-  context.lineTo(x + 47, y + 27)
-  context.quadraticCurveTo(x + 55, y + 28, x + 56, y + 35)
-  context.lineTo(x + 49, y + 56)
-  context.quadraticCurveTo(x + 34, y + 62, x + 19, y + 56)
+  context.moveTo(x + 19, y + 38)
+  context.quadraticCurveTo(x + 21, y + 31, x + 30, y + 33)
+  context.lineTo(x + 59, y + 33)
+  context.quadraticCurveTo(x + 69, y + 33, x + 71, y + 41)
+  context.lineTo(x + 63, y + 75)
+  context.quadraticCurveTo(x + 45, y + 82, x + 27, y + 75)
   context.closePath()
   context.fill()
   context.shadowBlur = 0
 
   context.fillStyle = '#f2a274'
   context.beginPath()
-  context.ellipse(x + 13, y + 36, 10, 11, -0.15, 0, Math.PI * 2)
-  context.ellipse(x + 57, y + 36, 10, 11, 0.15, 0, Math.PI * 2)
+  context.ellipse(x + 15, y + 48, 11, 13, -0.15, 0, Math.PI * 2)
+  context.ellipse(x + 75, y + 48, 11, 13, 0.15, 0, Math.PI * 2)
   context.fill()
   context.fillStyle = 'rgba(255, 220, 190, 0.75)'
   context.beginPath()
-  context.ellipse(x + 10, y + 33, 3, 5, -0.3, 0, Math.PI * 2)
-  context.ellipse(x + 60, y + 33, 3, 5, 0.3, 0, Math.PI * 2)
+  context.ellipse(x + 12, y + 44, 3, 6, -0.3, 0, Math.PI * 2)
+  context.ellipse(x + 78, y + 44, 3, 6, 0.3, 0, Math.PI * 2)
   context.fill()
 
   context.fillStyle = 'rgba(255, 255, 255, 0.65)'
   context.beginPath()
-  context.moveTo(x + 18, y + 35)
-  context.quadraticCurveTo(x + 34, y + 31, x + 51, y + 35)
+  context.moveTo(x + 28, y + 43)
+  context.quadraticCurveTo(x + 45, y + 38, x + 62, y + 43)
   context.strokeStyle = context.fillStyle
-  context.lineWidth = 2
+  context.lineWidth = 3
   context.stroke()
   context.beginPath()
-  context.moveTo(x + 34, y + 37)
-  context.lineTo(x + 34, y + 52)
+  context.moveTo(x + 45, y + 46)
+  context.lineTo(x + 45, y + 69)
   context.stroke()
 
   context.fillStyle = '#1769d2'
-  roundedRect(context, x + 20, y + 53, 30, 11, 4)
+  roundedRect(context, x + 28, y + 72, 34, 15, 4)
   context.fillStyle = '#ffd52e'
-  roundedRect(context, x + 25, y + 56, 4, 4, 2)
-  roundedRect(context, x + 41, y + 56, 4, 4, 2)
+  roundedRect(context, x + 30, y + 72, 30, 4, 2)
 
   context.fillStyle = '#f2a274'
-  context.fillRect(x + 29, y + 22, 12, 9)
+  context.fillRect(x + 39, y + 26, 13, 11)
   context.beginPath()
-  context.arc(x + 36, y + 15, 11, 0, Math.PI * 2)
+  context.arc(x + 46, y + 17, 12, 0, Math.PI * 2)
   context.fill()
 
   context.fillStyle = '#3a211c'
   context.beginPath()
-  context.moveTo(x + 25, y + 15)
-  context.quadraticCurveTo(x + 23, y + 4, x + 35, y + 4)
-  context.quadraticCurveTo(x + 47, y + 3, x + 48, y + 13)
-  context.lineTo(x + 43, y + 11)
-  context.lineTo(x + 38, y + 13)
-  context.lineTo(x + 32, y + 10)
+  context.moveTo(x + 34, y + 18)
+  context.quadraticCurveTo(x + 32, y + 4, x + 46, y + 4)
+  context.quadraticCurveTo(x + 59, y + 4, x + 60, y + 16)
+  context.lineTo(x + 53, y + 12)
+  context.lineTo(x + 47, y + 14)
+  context.lineTo(x + 40, y + 11)
   context.closePath()
   context.fill()
   context.fillStyle = '#33211d'
   context.beginPath()
-  context.arc(x + 41, y + 16, 1.8, 0, Math.PI * 2)
+  context.arc(x + 52, y + 18, 2, 0, Math.PI * 2)
   context.fill()
 
-  context.fillStyle = '#1769d2'
-  roundedRect(context, x + 22, y + 62, 13, 11, 4)
-  roundedRect(context, x + 37, y + 62, 13, 11, 4)
+  context.fillStyle = '#f2a274'
   context.strokeStyle = '#f2a274'
+  context.lineWidth = 13
+  context.lineCap = 'round'
+  context.beginPath()
+  const leftKneeX = x + 36 + (airborne ? -7 : leftStep * 7)
+  const rightKneeX = x + 54 + (airborne ? 7 : rightStep * 7)
+  const leftAnkleX = x + 35 + (airborne ? -12 : leftStep * 12)
+  const rightAnkleX = x + 55 + (airborne ? 12 : rightStep * 12)
+  const leftAnkleY = y + 107 - leftLift
+  const rightAnkleY = y + 107 - rightLift
+  context.moveTo(x + 37, y + 83)
+  context.lineTo(leftKneeX, y + 94 - leftLift * 0.4)
+  context.lineTo(leftAnkleX, leftAnkleY)
+  context.moveTo(x + 53, y + 83)
+  context.lineTo(rightKneeX, y + 94 - rightLift * 0.4)
+  context.lineTo(rightAnkleX, rightAnkleY)
+  context.stroke()
+
+  context.fillStyle = '#1769d2'
+  roundedRect(context, x + 29, y + 78, 16, 11, 3)
+  roundedRect(context, x + 46, y + 78, 16, 11, 3)
+
+  context.strokeStyle = '#e60012'
   context.lineWidth = 8
   context.lineCap = 'round'
   context.beginPath()
-  const leftKneeX = x + 28 + (airborne ? -5 : leftStep * 7)
-  const rightKneeX = x + 44 + (airborne ? 5 : rightStep * 7)
-  const leftAnkleX = x + 27 + (airborne ? -9 : leftStep * 12)
-  const rightAnkleX = x + 45 + (airborne ? 9 : rightStep * 12)
-  const leftAnkleY = y + 75 - leftLift
-  const rightAnkleY = y + 75 - rightLift
-  context.moveTo(x + 28, y + 63)
-  context.lineTo(leftKneeX, y + 68 - leftLift * 0.35)
-  context.lineTo(leftAnkleX, leftAnkleY)
-  context.moveTo(x + 44, y + 63)
-  context.lineTo(rightKneeX, y + 68 - rightLift * 0.35)
-  context.lineTo(rightAnkleX, rightAnkleY)
+  context.moveTo(leftAnkleX - 7, leftAnkleY + 2)
+  context.lineTo(leftAnkleX + 6, leftAnkleY + 2)
+  context.moveTo(rightAnkleX - 6, rightAnkleY + 2)
+  context.lineTo(rightAnkleX + 7, rightAnkleY + 2)
   context.stroke()
-  context.strokeStyle = '#e60012'
-  context.lineWidth = 6
+
+  context.fillStyle = '#ffd52e'
   context.beginPath()
-  context.moveTo(leftAnkleX - 5, leftAnkleY + 1)
-  context.lineTo(leftAnkleX + 5, leftAnkleY + 1)
-  context.moveTo(rightAnkleX - 5, rightAnkleY + 1)
-  context.lineTo(rightAnkleX + 5, rightAnkleY + 1)
-  context.stroke()
+  context.arc(x + 18 + leftArmSwing, airborne ? y + 15 : y + 65 + Math.sin(phase) * 4, 7, 0, Math.PI * 2)
+  context.arc(x + 70 + rightArmSwing, airborne ? y + 15 : y + 65 + Math.sin(phase + Math.PI) * 4, 7, 0, Math.PI * 2)
+  context.fill()
   context.restore()
 }
 
