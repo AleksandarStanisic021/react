@@ -26,6 +26,7 @@ type GameStatus = 'ready' | 'playing' | 'over'
 type SoundEffect =
   | 'start'
   | 'shot'
+  | 'laser'
   | 'rocket'
   | 'bomb'
   | 'enemy'
@@ -44,9 +45,10 @@ type Bullet = {
   vy?: number
   damage?: number
   homing?: boolean
+  laser?: boolean
 }
 type EnemyBullet = { x: number; y: number; vx: number; vy: number }
-type PowerUpKind = 'spread' | 'rapid' | 'shield' | 'repair' | 'bomb' | 'homing'
+type PowerUpKind = 'spread' | 'rapid' | 'shield' | 'repair' | 'bomb' | 'homing' | 'laser'
 type PowerUp = {
   x: number
   y: number
@@ -91,6 +93,7 @@ type GameModel = {
   weaponLevel: number
   rapidTimer: number
   shieldTimer: number
+  laserTimer: number
   bombs: number
   rocketAmmo: number
   rocketCooldown: number
@@ -102,6 +105,7 @@ type GameModel = {
   nextBossKind: BossKind
   spawnTimer: number
   powerUpTimer: number
+  firstPowerUpPending: boolean
   shotCooldown: number
   invulnerable: number
   bossSpawned: boolean
@@ -141,7 +145,8 @@ function createGame(): GameModel {
     weaponLevel: 1,
     rapidTimer: 0,
     shieldTimer: 0,
-    bombs: 0,
+    laserTimer: 0,
+    bombs: 1,
     rocketAmmo: 0,
     rocketCooldown: 0,
     elapsed: 0,
@@ -152,6 +157,7 @@ function createGame(): GameModel {
     nextBossKind: randomBossKind(),
     spawnTimer: 0.6,
     powerUpTimer: 2.5,
+    firstPowerUpPending: true,
     shotCooldown: 0,
     invulnerable: 0,
     bossSpawned: false,
@@ -254,6 +260,14 @@ function drawShip(context: CanvasRenderingContext2D, game: GameModel) {
   context.fillStyle = '#7b8cff'
   context.fillRect(x - 21, y + 20, 6, 3)
   context.fillRect(x + 15, y + 20, 6, 3)
+  if (game.laserTimer > 0) {
+    context.fillStyle = '#42dcff'
+    context.fillRect(x - 18, y + 2, 5, 5)
+    context.fillRect(x + 13, y + 2, 5, 5)
+    context.fillStyle = '#ffe04b'
+    context.fillRect(x - 17, y + 3, 3, 3)
+    context.fillRect(x + 14, y + 3, 3, 3)
+  }
   if (game.rapidTimer > 0) {
     context.fillStyle = '#8affb3'
     context.fillRect(x - 26, y + 13, 4, 4)
@@ -261,7 +275,11 @@ function drawShip(context: CanvasRenderingContext2D, game: GameModel) {
   }
 
   const pods =
-    game.weaponLevel === 3 ? [-36, -26, 26, 36] : game.weaponLevel === 2 ? [-29, 29] : []
+    game.weaponLevel === 3
+      ? [-42, -30, -16, 16, 30, 42]
+      : game.weaponLevel === 2
+        ? [-34, -22, 22, 34]
+        : [-25, 25]
   pods.forEach((offset, index) => {
     const podY = y + 11 + Math.round(Math.sin(game.elapsed * 5 + index) * 2)
     context.fillStyle = 'rgba(45, 255, 190, 0.22)'
@@ -275,6 +293,17 @@ function drawShip(context: CanvasRenderingContext2D, game: GameModel) {
     context.fillStyle = '#103550'
     context.fillRect(x + offset + 1, podY - 1, 2, 3)
   })
+
+  const bombOffsets = [-20, 20, -28, 28, 0]
+  for (let index = 0; index < game.bombs; index += 1) {
+    const bombX = x + bombOffsets[index]
+    context.fillStyle = '#7d1c35'
+    context.fillRect(bombX - 3, y + 22, 7, 9)
+    context.fillStyle = '#ff5c30'
+    context.fillRect(bombX - 2, y + 23, 5, 6)
+    context.fillStyle = '#ffe04b'
+    context.fillRect(bombX - 1, y + 20, 3, 3)
+  }
 }
 
 function drawEnemy(context: CanvasRenderingContext2D, enemy: Enemy) {
@@ -492,7 +521,7 @@ function drawPowerUp(
     context.fillRect(x + 4, y - 13, 5, 3)
     context.fillStyle = '#ffffff'
     context.fillRect(x - 3, y - 3, 3, 3)
-  } else {
+  } else if (powerUp.kind === 'homing') {
     context.fillStyle = 'rgba(66, 220, 255, 0.28)'
     context.fillRect(x - 14 - pulse, y - 14 - pulse, 28 + pulse * 2, 28 + pulse * 2)
     context.fillStyle = '#154eaa'
@@ -506,6 +535,18 @@ function drawPowerUp(
     context.fillRect(x - 8, y - 10, 4, 4)
     context.fillStyle = '#ffffff'
     context.fillRect(x - 4, y - 1, 5, 2)
+  } else {
+    context.fillStyle = 'rgba(255, 224, 75, 0.3)'
+    context.fillRect(x - 14 - pulse, y - 14 - pulse, 28 + pulse * 2, 28 + pulse * 2)
+    context.fillStyle = '#8c4a0b'
+    context.fillRect(x - 7, y - 10, 14, 20)
+    context.fillStyle = '#ffe04b'
+    context.fillRect(x - 4, y - 8, 8, 16)
+    context.fillStyle = '#ffffff'
+    context.fillRect(x - 2, y - 5, 4, 10)
+    context.fillStyle = '#ff5c30'
+    context.fillRect(x - 9, y + 7, 4, 4)
+    context.fillRect(x + 5, y + 7, 4, 4)
   }
 }
 
@@ -513,6 +554,17 @@ function drawGame(context: CanvasRenderingContext2D, game: GameModel) {
   drawBackground(context, game)
 
   game.bullets.forEach((bullet) => {
+    if (bullet.laser) {
+      context.fillStyle = 'rgba(255, 224, 75, 0.3)'
+      context.fillRect(bullet.x - 6, bullet.y - 20, 12, 32)
+      context.fillStyle = '#42dcff'
+      context.fillRect(bullet.x - 3, bullet.y - 20, 6, 28)
+      context.fillStyle = '#ffe04b'
+      context.fillRect(bullet.x - 2, bullet.y - 18, 4, 24)
+      context.fillStyle = '#ffffff'
+      context.fillRect(bullet.x - 1, bullet.y - 16, 2, 20)
+      return
+    }
     if (bullet.homing) {
       context.save()
       context.translate(bullet.x, bullet.y)
@@ -605,6 +657,7 @@ function playArcadeSound(context: AudioContext, effect: SoundEffect) {
   }> = {
     start: { start: 330, end: 660, duration: 0.22, volume: 0.045, type: 'triangle' },
     shot: { start: 680, end: 260, duration: 0.065, volume: 0.018, type: 'square' },
+    laser: { start: 960, end: 520, duration: 0.11, volume: 0.025, type: 'square' },
     rocket: { start: 250, end: 720, duration: 0.28, volume: 0.035, type: 'sawtooth' },
     bomb: { start: 100, end: 35, duration: 0.7, volume: 0.07, type: 'sawtooth' },
     enemy: { start: 240, end: 90, duration: 0.14, volume: 0.04, type: 'sawtooth' },
@@ -643,10 +696,11 @@ function ArcadeGame() {
   const [lives, setLives] = useState(3)
   const [level, setLevel] = useState(1)
   const [weaponLevel, setWeaponLevel] = useState(1)
-  const [bombs, setBombs] = useState(0)
+  const [bombs, setBombs] = useState(1)
   const [rocketAmmo, setRocketAmmo] = useState(0)
   const [rapidSeconds, setRapidSeconds] = useState(0)
   const [shieldSeconds, setShieldSeconds] = useState(0)
+  const [laserSeconds, setLaserSeconds] = useState(0)
   const [bossHealth, setBossHealth] = useState(-1)
   const [bossMaxHealth, setBossMaxHealth] = useState(0)
   const [bossName, setBossName] = useState('')
@@ -756,10 +810,11 @@ function ArcadeGame() {
     setLives(3)
     setLevel(1)
     setWeaponLevel(1)
-    setBombs(0)
+    setBombs(1)
     setRocketAmmo(0)
     setRapidSeconds(0)
     setShieldSeconds(0)
+    setLaserSeconds(0)
     setBossHealth(-1)
     setBossMaxHealth(0)
     setBossName('')
@@ -865,6 +920,7 @@ function ArcadeGame() {
         game.invulnerable = Math.max(0, game.invulnerable - delta)
         game.rapidTimer = Math.max(0, game.rapidTimer - delta)
         game.shieldTimer = Math.max(0, game.shieldTimer - delta)
+        game.laserTimer = Math.max(0, game.laserTimer - delta)
         game.rocketCooldown = Math.max(0, game.rocketCooldown - delta)
         game.shotCooldown -= delta
         game.stars.forEach((star) => {
@@ -903,11 +959,13 @@ function ArcadeGame() {
             game.bullets.push({
               x: game.playerX + offset,
               y: game.playerY - 16,
-              speed: 430,
-              vx: offset * 1.5,
+              speed: game.laserTimer > 0 ? 620 : 430,
+              vx: game.laserTimer > 0 ? offset * 0.3 : offset * 1.5,
+              damage: game.laserTimer > 0 ? 3 : 1,
+              laser: game.laserTimer > 0,
             })
           })
-          playSound('shot')
+          playSound(game.laserTimer > 0 ? 'laser' : 'shot')
           if (game.rocketAmmo > 0 && game.rocketCooldown <= 0) {
             game.bullets.push({
               x: game.playerX,
@@ -966,16 +1024,21 @@ function ArcadeGame() {
         if (!game.bossSpawned && game.powerUpTimer <= 0) {
           const powerUpKinds: PowerUpKind[] =
             game.weaponLevel < 3
-              ? ['spread', 'rapid', 'shield', 'repair', 'bomb', 'homing']
-              : ['rapid', 'shield', 'repair', 'bomb', 'homing']
+              ? ['spread', 'rapid', 'shield', 'repair', 'bomb', 'bomb', 'homing', 'homing', 'laser', 'laser']
+              : ['rapid', 'shield', 'repair', 'bomb', 'bomb', 'homing', 'homing', 'laser', 'laser']
+          const firstDrop = game.firstPowerUpPending
+          const kind = firstDrop
+            ? 'laser'
+            : powerUpKinds[Math.floor(Math.random() * powerUpKinds.length)]
           game.powerUps.push({
-            x: 34 + Math.random() * (WIDTH - 68),
+            x: firstDrop ? game.playerX : 34 + Math.random() * (WIDTH - 68),
             y: -16,
-            speed: 74,
+            speed: firstDrop ? 105 : 82,
             phase: Math.random() * Math.PI * 2,
-            kind: powerUpKinds[Math.floor(Math.random() * powerUpKinds.length)],
+            kind,
           })
-          game.powerUpTimer = 8 + Math.random() * 3
+          if (firstDrop) game.firstPowerUpPending = false
+          game.powerUpTimer = 6 + Math.random() * 2
         }
         game.powerUps.forEach((powerUp) => {
           powerUp.y += powerUp.speed * delta
@@ -1021,10 +1084,14 @@ function ArcadeGame() {
               game.score += 100
             }
             makeExplosion(game, powerUp.x, powerUp.y, '#ff5c30')
-          } else {
+          } else if (powerUp.kind === 'homing') {
             game.rocketAmmo = Math.min(30, game.rocketAmmo + 8)
             setRocketAmmo(game.rocketAmmo)
             makeExplosion(game, powerUp.x, powerUp.y, '#42dcff')
+          } else {
+            game.laserTimer = Math.min(20, game.laserTimer + 10)
+            setLaserSeconds(Math.ceil(game.laserTimer))
+            makeExplosion(game, powerUp.x, powerUp.y, '#ffe04b')
           }
         }
         game.powerUps = game.powerUps.filter(
@@ -1254,6 +1321,7 @@ function ArcadeGame() {
           setScore(game.score)
           setRapidSeconds(Math.ceil(game.rapidTimer))
           setShieldSeconds(Math.ceil(game.shieldTimer))
+          setLaserSeconds(Math.ceil(game.laserTimer))
           if (game.boss) setBossHealth(game.boss.hp)
           else if (!game.bossSpawned) setBossHealth(-1)
         }
@@ -1406,13 +1474,16 @@ function ArcadeGame() {
                 ))}
               </span>
             </div>
-            {(rapidSeconds > 0 || shieldSeconds > 0) && (
+            {(rapidSeconds > 0 || shieldSeconds > 0 || laserSeconds > 0) && (
               <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#111735] px-3 py-3 text-[10px] font-bold uppercase tracking-wider">
                 {rapidSeconds > 0 && (
                   <span className="text-[#ffe04b]">BRZO {rapidSeconds}s</span>
                 )}
                 {shieldSeconds > 0 && (
                   <span className="text-cyan-300">ŠTIT {shieldSeconds}s</span>
+                )}
+                {laserSeconds > 0 && (
+                  <span className="text-[#fff1a8]">LASER {laserSeconds}s</span>
                 )}
               </div>
             )}
@@ -1477,7 +1548,7 @@ function ArcadeGame() {
                 <h2 className="text-2xl font-bold tracking-wide text-white">{message}</h2>
                 <p className="mt-2 text-sm leading-6 text-[#bdc9e6]">
                   {status === 'ready'
-                    ? 'Preživi talase, skupljaj nadogradnje i nastavi kroz nivoe sa novim bossovima.'
+                    ? 'Počinješ sa bombom. Skupi laser, tracking rakete i dodatne nadogradnje dok prolaziš nivoe sa novim bossovima.'
                     : `Misija završena. Osvojeni rezultat: ${score}.`}
                 </p>
                 <Button
@@ -1506,6 +1577,8 @@ function ArcadeGame() {
               <span className="border border-[#ff405c]/25 bg-[#ff405c]/10 px-2 py-1 text-[#ff8999]">Crveno: život</span>
               <span className="border border-[#ff5c30]/25 bg-[#ff5c30]/10 px-2 py-1 text-[#ff9d75]">Narandžasto: bomba</span>
               <span className="border border-cyan-300/25 bg-cyan-300/10 px-2 py-1 text-cyan-200">Svetloplavo: tracking rakete</span>
+              <span className="border border-[#ffe04b]/25 bg-[#ffe04b]/10 px-2 py-1 text-[#fff1a8]">Belo-žuto: laser</span>
+              <span className="border border-[#43ffcb]/25 bg-[#43ffcb]/10 px-2 py-1 text-[#43ffcb]">Tirkizno: okca oružja</span>
             </div>
           </div>
           <div aria-hidden="true" className="flex items-center gap-2 text-[#ffe04b]">
