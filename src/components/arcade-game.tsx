@@ -657,12 +657,18 @@ function ArcadeGame() {
 
   const playSound = useCallback((effect: SoundEffect) => {
     const audio = audioContextRef.current
-    if (soundEnabledRef.current && audio) playArcadeSound(audio, effect)
+    if (soundEnabledRef.current && audio && audio.state !== 'closed') {
+      playArcadeSound(audio, effect)
+    }
   }, [])
 
   const activateAudio = useCallback(() => {
     if (!soundEnabledRef.current || typeof window.AudioContext === 'undefined') return
-    const audio = audioContextRef.current ?? new window.AudioContext()
+    const currentAudio = audioContextRef.current
+    const audio =
+      !currentAudio || currentAudio.state === 'closed'
+        ? new window.AudioContext()
+        : currentAudio
     audioContextRef.current = audio
     if (audio.state === 'suspended') {
       void audio.resume().catch((error: unknown) => {
