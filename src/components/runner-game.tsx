@@ -64,37 +64,29 @@ function roundedRect(
 
 function drawBackground(context: CanvasRenderingContext2D, distance: number) {
   const sky = context.createLinearGradient(0, 0, 0, HEIGHT)
-  sky.addColorStop(0, '#101b26')
-  sky.addColorStop(0.65, '#1b302e')
-  sky.addColorStop(1, '#283d2b')
+  sky.addColorStop(0, '#f7f9fc')
+  sky.addColorStop(0.65, '#e8eef5')
+  sky.addColorStop(1, '#dce5ee')
   context.fillStyle = sky
   context.fillRect(0, 0, WIDTH, HEIGHT)
 
   const glow = context.createRadialGradient(710, 150, 8, 710, 150, 270)
-  glow.addColorStop(0, 'rgba(255, 195, 106, 0.3)')
-  glow.addColorStop(1, 'rgba(255, 195, 106, 0)')
+  glow.addColorStop(0, 'rgba(111, 158, 214, 0.2)')
+  glow.addColorStop(1, 'rgba(111, 158, 214, 0)')
   context.fillStyle = glow
   context.fillRect(400, 0, 560, 390)
 
-  context.fillStyle = '#f6c982'
-  context.globalAlpha = 0.78
+  context.fillStyle = '#ffffff'
+  context.globalAlpha = 0.86
   context.beginPath()
   context.arc(710, 148, 42, 0, Math.PI * 2)
   context.fill()
   context.globalAlpha = 1
 
-  for (let index = 0; index < 34; index += 1) {
-    const x = (index * 173 + 41) % WIDTH
-    const y = 30 + ((index * 67) % 205)
-    const twinkle = 0.35 + ((index * 19) % 60) / 100
-    context.fillStyle = `rgba(255, 239, 196, ${twinkle})`
-    context.fillRect(x, y, index % 4 === 0 ? 2 : 1, index % 4 === 0 ? 2 : 1)
-  }
-
   for (let layer = 0; layer < 3; layer += 1) {
     const baseY = 315 + layer * 45
     const shift = (distance * (0.08 + layer * 0.1)) % 320
-    context.fillStyle = ['#233531', '#1b302b', '#172923'][layer]
+    context.fillStyle = ['#dfe7ef', '#cedae6', '#bdccdc'][layer]
     context.beginPath()
     context.moveTo(0, HEIGHT)
     for (let x = -320; x <= WIDTH + 320; x += 160) {
@@ -108,11 +100,11 @@ function drawBackground(context: CanvasRenderingContext2D, distance: number) {
     context.fill()
   }
 
-  context.fillStyle = '#101f19'
+  context.fillStyle = '#eef2f6'
   context.fillRect(0, GROUND_Y, WIDTH, HEIGHT - GROUND_Y)
-  context.fillStyle = '#9bca75'
+  context.fillStyle = '#91a9c1'
   context.fillRect(0, GROUND_Y, WIDTH, 3)
-  context.fillStyle = 'rgba(179, 214, 132, 0.24)'
+  context.fillStyle = 'rgba(100, 125, 153, 0.16)'
   const groundShift = (distance * 0.8) % 68
   for (let x = -68; x < WIDTH + 68; x += 68) {
     context.fillRect(x - groundShift, GROUND_Y + 18, 30, 2)
@@ -130,31 +122,31 @@ function drawPlayer(
   const x = PLAYER_X
   const y = game.playerY
 
-  context.fillStyle = 'rgba(0, 0, 0, 0.3)'
+  context.fillStyle = 'rgba(31, 45, 61, 0.16)'
   context.beginPath()
   context.ellipse(x + 21, GROUND_Y + 5, running ? 26 : 17, 5, 0, 0, Math.PI * 2)
   context.fill()
 
-  context.fillStyle = '#8edb81'
-  context.shadowColor = '#91e58c'
-  context.shadowBlur = 20
+  context.fillStyle = '#3478f6'
+  context.shadowColor = 'rgba(52, 120, 246, 0.25)'
+  context.shadowBlur = 16
   roundedRect(context, x + 7, y + 18, 29, 34, 11)
   context.shadowBlur = 0
 
-  context.fillStyle = '#c9f49c'
+  context.fillStyle = '#fbfdff'
   context.beginPath()
   context.arc(x + 22, y + 17, 18, Math.PI, Math.PI * 2)
   context.fill()
   roundedRect(context, x + 5, y + 14, 34, 9, 5)
 
-  context.fillStyle = '#173328'
+  context.fillStyle = '#26364a'
   context.beginPath()
   context.arc(x + 28, y + 22, 2.4, 0, Math.PI * 2)
   context.fill()
-  context.fillStyle = '#4d8c5c'
+  context.fillStyle = '#a9c7f7'
   roundedRect(context, x + 13, y + 36, 16, 5, 2.5)
 
-  context.strokeStyle = '#b7ee94'
+  context.strokeStyle = '#d7e4f7'
   context.lineWidth = 7
   context.lineCap = 'round'
   context.beginPath()
@@ -163,7 +155,7 @@ function drawPlayer(
   context.moveTo(x + 30, y + 49)
   context.lineTo(x + 32 + stride, y + 59)
   context.stroke()
-  context.strokeStyle = '#e6d7a8'
+  context.strokeStyle = '#3478f6'
   context.lineWidth = 5
   context.beginPath()
   context.moveTo(x + 10 - stride, y + 60)
@@ -175,8 +167,8 @@ function drawPlayer(
 
 function drawObstacle(context: CanvasRenderingContext2D, obstacle: Obstacle) {
   if (obstacle.kind === 'cactus') {
-    context.fillStyle = '#69a96d'
-    context.shadowColor = '#76bd78'
+    context.fillStyle = '#8ba3bc'
+    context.shadowColor = 'rgba(71, 103, 138, 0.2)'
     context.shadowBlur = 12
     roundedRect(
       context,
@@ -222,8 +214,8 @@ function drawObstacle(context: CanvasRenderingContext2D, obstacle: Obstacle) {
     return
   }
 
-  context.fillStyle = '#bd9263'
-  context.shadowColor = 'rgba(229, 178, 113, 0.35)'
+  context.fillStyle = '#93a3b6'
+  context.shadowColor = 'rgba(71, 93, 120, 0.18)'
   context.shadowBlur = 10
   context.beginPath()
   context.moveTo(obstacle.x, GROUND_Y)
@@ -245,18 +237,18 @@ function drawGame(
   game.coins.forEach((coin) => {
     if (coin.collected) return
     const bob = Math.sin(time * 0.006 + coin.x) * 4
-    context.fillStyle = 'rgba(250, 203, 111, 0.2)'
+    context.fillStyle = 'rgba(207, 151, 48, 0.14)'
     context.beginPath()
     context.arc(coin.x, coin.y + bob, 20, 0, Math.PI * 2)
     context.fill()
-    context.fillStyle = '#ffd36e'
-    context.shadowColor = '#ffc758'
+    context.fillStyle = '#e6b95e'
+    context.shadowColor = 'rgba(196, 139, 34, 0.35)'
     context.shadowBlur = 16
     context.beginPath()
     context.arc(coin.x, coin.y + bob, 9, 0, Math.PI * 2)
     context.fill()
     context.shadowBlur = 0
-    context.fillStyle = '#fff0bb'
+    context.fillStyle = '#fff8e7'
     context.fillRect(coin.x - 1, coin.y + bob - 5, 2, 10)
   })
   game.obstacles.forEach((obstacle) => drawObstacle(context, obstacle))
@@ -450,26 +442,26 @@ function RunnerGame() {
       : 'Trka je završena!'
 
   return (
-    <main className="min-h-screen bg-[#0b1512] px-4 py-5 text-[#f4f2dc] sm:px-8 sm:py-8">
+    <main className="min-h-screen bg-[#f5f5f7] px-4 py-5 text-[#1d1d1f] sm:px-8 sm:py-8">
       <div className="mx-auto flex w-full max-w-6xl flex-col">
         <header className="mb-7 flex items-center justify-between">
           <a
             href="/"
-            className="inline-flex items-center gap-2 rounded-lg text-sm font-medium text-[#c3cdbd] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a7dd8a]"
+            className="inline-flex items-center gap-2 rounded-lg text-sm font-medium text-[#6e6e73] transition-colors hover:text-[#1d1d1f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
           >
             <Home aria-hidden="true" className="size-4" />
             Početna
           </a>
           <nav aria-label="Ostale igre" className="flex items-center gap-1 sm:gap-3">
-            <a href="/snake" className="rounded-lg px-2 py-2 text-sm text-[#c3cdbd] hover:text-white">
+            <a href="/snake" className="rounded-lg px-2 py-2 text-sm text-[#6e6e73] hover:text-[#1d1d1f]">
               <Gamepad2 aria-hidden="true" className="inline size-4 sm:mr-2" />
               <span className="hidden sm:inline">Snake 3D</span>
             </a>
-            <a href="/adventure" className="rounded-lg px-2 py-2 text-sm text-[#c3cdbd] hover:text-white">
+            <a href="/adventure" className="rounded-lg px-2 py-2 text-sm text-[#6e6e73] hover:text-[#1d1d1f]">
               <Compass aria-hidden="true" className="inline size-4 sm:mr-2" />
               <span className="hidden sm:inline">Avantura</span>
             </a>
-            <a href="/arkanoid" className="rounded-lg px-2 py-2 text-sm text-[#c3cdbd] hover:text-white">
+            <a href="/arkanoid" className="rounded-lg px-2 py-2 text-sm text-[#6e6e73] hover:text-[#1d1d1f]">
               <CircleDot aria-hidden="true" className="inline size-4 sm:mr-2" />
               <span className="hidden sm:inline">Arkanoid</span>
             </a>
@@ -478,32 +470,32 @@ function RunnerGame() {
 
         <section className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#aadf8a]">
-              Endless runner <span className="size-1 rounded-full bg-[#f7c96e]" />
+            <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#0071e3]">
+              Endless runner <span className="size-1 rounded-full bg-[#e6b95e]" />
               Izbegni prepreke
             </p>
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-              Wild <span className="text-[#a7dd8a]">Dash</span>
+              Wild <span className="text-[#0071e3]">Dash</span>
             </h1>
           </div>
           <div className="flex gap-2 sm:gap-3">
-            <div className="min-w-24 rounded-2xl border border-white/10 bg-white/[0.045] px-4 py-3 sm:min-w-28 sm:px-5">
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a3b2a1]">Rezultat</span>
+            <div className="min-w-24 rounded-2xl border border-[#d2d2d7] bg-white/80 px-4 py-3 shadow-sm sm:min-w-28 sm:px-5">
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#86868b]">Rezultat</span>
               <span aria-live="polite" className="text-2xl font-semibold tabular-nums">{currentScore}</span>
             </div>
-            <div className="min-w-20 rounded-2xl border border-[#f7c96e]/20 bg-[#f7c96e]/[0.06] px-4 py-3 sm:min-w-24 sm:px-5">
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#c2ab77]">Novčići</span>
-              <span className="text-2xl font-semibold tabular-nums text-[#f7d17e]">{coins}</span>
+            <div className="min-w-20 rounded-2xl border border-[#e7d8b8] bg-white/80 px-4 py-3 shadow-sm sm:min-w-24 sm:px-5">
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8d7447]">Novčići</span>
+              <span className="text-2xl font-semibold tabular-nums text-[#a87918]">{coins}</span>
             </div>
-            <div className="hidden min-w-24 rounded-2xl border border-white/10 bg-white/[0.045] px-4 py-3 sm:block sm:px-5">
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a3b2a1]">Rekord</span>
+            <div className="hidden min-w-24 rounded-2xl border border-[#d2d2d7] bg-white/80 px-4 py-3 shadow-sm sm:block sm:px-5">
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#86868b]">Rekord</span>
               <span className="text-2xl font-semibold tabular-nums">{best}</span>
             </div>
           </div>
         </section>
 
         <div
-          className="relative mx-auto aspect-[16/9] w-full overflow-hidden rounded-[1.75rem] border border-[#b3d59b]/20 bg-[#101b18] shadow-2xl shadow-black/30"
+          className="relative mx-auto aspect-[16/9] w-full overflow-hidden rounded-[1.75rem] border border-[#d2d2d7] bg-[#e8eef5] shadow-[0_24px_64px_-32px_rgba(29,29,31,0.28)]"
           onPointerDown={() => {
             if (statusRef.current === 'playing') jump()
           }}
@@ -514,13 +506,13 @@ function RunnerGame() {
             className="block size-full touch-none"
           />
           {status !== 'playing' && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#07100c]/55 p-5 backdrop-blur-[2px]">
+            <div className="absolute inset-0 flex items-center justify-center bg-white/55 p-5 backdrop-blur-[8px]">
               <div className="flex max-w-sm flex-col items-center text-center">
-                <span className="mb-4 flex size-14 items-center justify-center rounded-2xl border border-[#a7dd8a]/25 bg-[#a7dd8a]/10 text-[#b8eb99]">
+                <span className="mb-4 flex size-14 items-center justify-center rounded-2xl border border-[#0071e3]/15 bg-[#0071e3]/[0.08] text-[#0071e3]">
                   {status === 'ready' ? <Play aria-hidden="true" className="size-6" /> : <Trophy aria-hidden="true" className="size-6" />}
                 </span>
                 <h2 className="text-2xl font-semibold">{message}</h2>
-                <p className="mt-2 text-sm leading-6 text-[#d0d7c8]">
+                <p className="mt-2 text-sm leading-6 text-[#6e6e73]">
                   {status === 'ready'
                     ? 'Trči što dalje, preskači prepreke i pokupi sjajne novčiće.'
                     : `Osvojio/la si ${currentScore} poena i sakupio/la ${coins} novčića.`}
@@ -528,7 +520,7 @@ function RunnerGame() {
                 <Button
                   type="button"
                   onClick={startGame}
-                  className="mt-6 bg-[#a7dd8a] text-[#142318] hover:bg-[#c4f0a8]"
+                  className="mt-6 bg-[#0071e3] text-white shadow-sm hover:bg-[#0077ed]"
                 >
                   {status === 'ready' ? 'Započni trku' : 'Igraj ponovo'}
                   {status === 'ready' ? <Play aria-hidden="true" className="size-4" /> : <RotateCcw aria-hidden="true" className="size-4" />}
@@ -538,10 +530,10 @@ function RunnerGame() {
           )}
         </div>
 
-        <footer className="mx-auto mt-5 flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.035] p-4">
+        <footer className="mx-auto mt-5 flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#d2d2d7] bg-white/80 p-4 shadow-sm">
           <div>
             <h2 className="text-sm font-semibold">Kako se igra?</h2>
-            <p className="mt-1 text-xs leading-5 text-[#a3b2a1]">
+            <p className="mt-1 text-xs leading-5 text-[#6e6e73]">
               Pritisni Space, ↑ ili W za skok. Na telefonu dodirni tablu. Skoči ponovo tek kada sletiš.
             </p>
           </div>
@@ -549,7 +541,7 @@ function RunnerGame() {
             type="button"
             variant="outline"
             onClick={jump}
-            className="border-[#a7dd8a]/25 bg-[#a7dd8a]/10 text-[#c9f2ad] hover:bg-[#a7dd8a]/20 hover:text-white sm:hidden"
+            className="border-[#0071e3]/20 bg-[#0071e3]/[0.06] text-[#0066cc] hover:bg-[#0071e3]/[0.12] hover:text-[#005bb5] sm:hidden"
           >
             <ArrowUp aria-hidden="true" className="size-4" />
             SKOČI
