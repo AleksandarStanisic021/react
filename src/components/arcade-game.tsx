@@ -20,7 +20,8 @@ const PLAYER_Y_MAX = 586
 
 type GameStatus = 'ready' | 'playing' | 'over'
 type Star = { x: number; y: number; speed: number; size: number; color: string }
-type Bullet = { x: number; y: number; speed: number }
+type Bullet = { x: number; y: number; speed: number; vx: number }
+type PowerUp = { x: number; y: number; speed: number; phase: number }
 type Enemy = {
   x: number
   y: number
@@ -45,12 +46,15 @@ type GameModel = {
   pointerActive: boolean
   score: number
   lives: number
+  weaponLevel: number
   elapsed: number
   spawnTimer: number
+  powerUpTimer: number
   shotCooldown: number
   invulnerable: number
   stars: Star[]
   bullets: Bullet[]
+  powerUps: PowerUp[]
   enemies: Enemy[]
   particles: Particle[]
   keys: Set<string>
@@ -67,8 +71,10 @@ function createGame(): GameModel {
     pointerActive: false,
     score: 0,
     lives: 3,
+    weaponLevel: 1,
     elapsed: 0,
     spawnTimer: 0.6,
+    powerUpTimer: 2.5,
     shotCooldown: 0,
     invulnerable: 0,
     stars: Array.from({ length: 70 }, () => ({
@@ -79,6 +85,7 @@ function createGame(): GameModel {
       color: starColors[Math.floor(Math.random() * starColors.length)],
     })),
     bullets: [],
+    powerUps: [],
     enemies: [],
     particles: [],
     keys: new Set(),
@@ -157,6 +164,22 @@ function drawShip(context: CanvasRenderingContext2D, game: GameModel) {
   context.fillStyle = '#7b8cff'
   context.fillRect(x - 21, y + 20, 6, 3)
   context.fillRect(x + 15, y + 20, 6, 3)
+
+  const pods =
+    game.weaponLevel === 3 ? [-36, -26, 26, 36] : game.weaponLevel === 2 ? [-29, 29] : []
+  pods.forEach((offset, index) => {
+    const podY = y + 11 + Math.round(Math.sin(game.elapsed * 5 + index) * 2)
+    context.fillStyle = 'rgba(45, 255, 190, 0.22)'
+    context.fillRect(x + offset - 8, podY - 8, 16, 16)
+    context.fillStyle = '#126c70'
+    context.fillRect(x + offset - 6, podY - 6, 12, 12)
+    context.fillStyle = '#43ffcb'
+    context.fillRect(x + offset - 4, podY - 4, 8, 8)
+    context.fillStyle = '#ffffff'
+    context.fillRect(x + offset - 2, podY - 3, 3, 3)
+    context.fillStyle = '#103550'
+    context.fillRect(x + offset + 1, podY - 1, 2, 3)
+  })
 }
 
 function drawEnemy(context: CanvasRenderingContext2D, enemy: Enemy) {
@@ -182,6 +205,27 @@ function drawEnemy(context: CanvasRenderingContext2D, enemy: Enemy) {
   context.fillRect(x + 1, y + 12, 4, 6)
 }
 
+function drawPowerUp(
+  context: CanvasRenderingContext2D,
+  powerUp: PowerUp,
+  elapsed: number,
+) {
+  const x = Math.round(powerUp.x)
+  const y = Math.round(powerUp.y + Math.sin(elapsed * 4 + powerUp.phase) * 3)
+  const pulse = Math.floor((Math.sin(elapsed * 7 + powerUp.phase) + 1) * 2)
+
+  context.fillStyle = 'rgba(67, 255, 203, 0.2)'
+  context.fillRect(x - 12 - pulse, y - 12 - pulse, 24 + pulse * 2, 24 + pulse * 2)
+  context.fillStyle = '#126c70'
+  context.fillRect(x - 9, y - 9, 18, 18)
+  context.fillStyle = '#43ffcb'
+  context.fillRect(x - 6, y - 6, 12, 12)
+  context.fillStyle = '#ffffff'
+  context.fillRect(x - 4, y - 4, 5, 5)
+  context.fillStyle = '#103550'
+  context.fillRect(x + 1, y - 1, 4, 5)
+}
+
 function drawGame(context: CanvasRenderingContext2D, game: GameModel) {
   drawBackground(context, game)
 
@@ -195,6 +239,9 @@ function drawGame(context: CanvasRenderingContext2D, game: GameModel) {
   })
 
   game.enemies.forEach((enemy) => drawEnemy(context, enemy))
+  game.powerUps.forEach((powerUp) =>
+    drawPowerUp(context, powerUp, game.elapsed),
+  )
 
   game.particles.forEach((particle) => {
     context.globalAlpha = Math.max(0, particle.life / 0.45)
@@ -229,6 +276,7 @@ function ArcadeGame() {
   const [status, setStatus] = useState<GameStatus>('ready')
   const [score, setScore] = useState(0)
   const [lives, setLives] = useState(3)
+  const [weaponLevel, setWeaponLevel] = useState(1)
   const [best, setBest] = useState(() => {
     const saved = Number(localStorage.getItem('nova-84-best') ?? 0)
     return Number.isFinite(saved) ? saved : 0
@@ -239,6 +287,7 @@ function ArcadeGame() {
     statusRef.current = 'playing'
     setScore(0)
     setLives(3)
+    setWeaponLevel(1)
     setStatus('playing')
   }, [])
 
@@ -361,17 +410,62 @@ function ArcadeGame() {
 
         const shooting = game.keys.has(' ') || game.pointerActive
         if (shooting && game.shotCooldown <= 0) {
-          game.bullets.push(
-            { x: game.playerX - 10, y: game.playerY - 16, speed: 430 },
-            { x: game.playerX + 10, y: game.playerY - 16, speed: 430 },
-          )
+          const shotOffsets =
+            game.weaponLevel === 3
+              ? [-36, -22, -8, 8, 22, 36]
+              : game.weaponLevel === 2
+                ? [-28, -9, 9, 28]
+                : [-10, 10]
+          shotOffsets.forEach((offset) => {
+            game.bullets.push({
+              x: game.playerX + offset,
+              y: game.playerY - 16,
+              speed: 430,
+              vx: offset * 1.5,
+            })
+          })
           game.shotCooldown = 0.18
         }
 
         game.bullets.forEach((bullet) => {
+          bullet.x += bullet.vx * delta
           bullet.y -= bullet.speed * delta
         })
-        game.bullets = game.bullets.filter((bullet) => bullet.y > -20)
+        game.bullets = game.bullets.filter(
+          (bullet) => bullet.y > -20 && bullet.x > -10 && bullet.x < WIDTH + 10,
+        )
+
+        game.powerUpTimer -= delta
+        if (game.weaponLevel < 3 && game.powerUpTimer <= 0) {
+          game.powerUps.push({
+            x: 34 + Math.random() * (WIDTH - 68),
+            y: -16,
+            speed: 74,
+            phase: Math.random() * Math.PI * 2,
+          })
+          game.powerUpTimer = 9 + Math.random() * 3
+        }
+        game.powerUps.forEach((powerUp) => {
+          powerUp.y += powerUp.speed * delta
+        })
+        for (
+          let powerUpIndex = game.powerUps.length - 1;
+          powerUpIndex >= 0;
+          powerUpIndex -= 1
+        ) {
+          const powerUp = game.powerUps[powerUpIndex]
+          if (Math.hypot(powerUp.x - game.playerX, powerUp.y - game.playerY) > 27) {
+            continue
+          }
+          game.powerUps.splice(powerUpIndex, 1)
+          game.weaponLevel = Math.min(3, game.weaponLevel + 1)
+          game.score += 50
+          setWeaponLevel(game.weaponLevel)
+          makeExplosion(game, powerUp.x, powerUp.y, '#43ffcb')
+        }
+        game.powerUps = game.powerUps.filter(
+          (powerUp) => powerUp.y < HEIGHT + 20,
+        )
 
         game.spawnTimer -= delta
         if (game.spawnTimer <= 0) {
@@ -537,6 +631,24 @@ function ArcadeGame() {
                 ))}
               </span>
             </div>
+            <div className="rounded-xl border border-[#43ffcb]/20 bg-[#111735] px-4 py-3">
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#43ffcb]/70">Oružje</span>
+              <span
+                aria-label={`Nivo oružja ${weaponLevel} od 3`}
+                className="flex items-center gap-1.5 pt-2"
+              >
+                {Array.from({ length: 3 }, (_, index) => (
+                  <span
+                    key={index}
+                    className={`size-2.5 border border-[#43ffcb]/60 ${
+                      index < weaponLevel
+                        ? 'bg-[#43ffcb] shadow-[0_0_8px_rgba(67,255,203,0.8)]'
+                        : 'bg-transparent'
+                    }`}
+                  />
+                ))}
+              </span>
+            </div>
             <div className="hidden min-w-24 rounded-xl border border-[#ffe04b]/20 bg-[#111735] px-4 py-3 sm:block sm:px-5">
               <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#ffe04b]/65">Rekord</span>
               <span className="text-2xl font-bold tabular-nums text-[#ffe04b]">{best.toString().padStart(5, '0')}</span>
@@ -568,7 +680,7 @@ function ArcadeGame() {
                 <h2 className="text-2xl font-bold tracking-wide text-white">{message}</h2>
                 <p className="mt-2 text-sm leading-6 text-[#bdc9e6]">
                   {status === 'ready'
-                    ? 'Probij se kroz talase neprijateljskih letelica i obori ih za poene.'
+                    ? 'Probij se kroz talase neprijateljskih letelica i pokupi svetleće orbove za jači rafal.'
                     : `Misija završena. Osvojeni rezultat: ${score}.`}
                 </p>
                 <Button
@@ -588,7 +700,7 @@ function ArcadeGame() {
           <div>
             <h2 className="text-sm font-bold tracking-wide text-cyan-100">KONTROLE</h2>
             <p className="mt-1 text-xs leading-5 text-[#aebbdc]">
-              Strelice / WASD za upravljanje, drži Space za pucanje. Na telefonu prevlači brod — puca automatski.
+              Strelice / WASD za upravljanje, drži Space za pucanje. Pokupi orbove da unaprediš rafal. Na telefonu prevlači brod — puca automatski.
             </p>
           </div>
           <div aria-hidden="true" className="flex items-center gap-2 text-[#ffe04b]">
