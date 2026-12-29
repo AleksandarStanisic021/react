@@ -8,6 +8,8 @@ import {
   Play,
   RotateCcw,
   Zap,
+  Volume2,
+  VolumeX,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -19,6 +21,16 @@ const PLAYER_Y_MIN = 385
 const PLAYER_Y_MAX = 586
 
 type GameStatus = 'ready' | 'playing' | 'over' | 'won'
+type SoundEffect =
+  | 'start'
+  | 'shot'
+  | 'enemy'
+  | 'powerup'
+  | 'boss'
+  | 'boss-hit'
+  | 'damage'
+  | 'victory'
+  | 'gameover'
 type Star = { x: number; y: number; speed: number; size: number; color: string }
 type Bullet = { x: number; y: number; speed: number; vx: number }
 type EnemyBullet = { x: number; y: number; vx: number; vy: number }
@@ -224,8 +236,11 @@ function drawShip(context: CanvasRenderingContext2D, game: GameModel) {
 }
 
 function drawEnemy(context: CanvasRenderingContext2D, enemy: Enemy) {
-  const x = Math.round(enemy.x)
-  const y = Math.round(enemy.y)
+  context.save()
+  context.translate(Math.round(enemy.x), Math.round(enemy.y))
+  context.scale(1.18, 1.18)
+  const x = 0
+  const y = 0
   if (enemy.kind === 'tank') {
     context.fillStyle = '#087542'
     context.fillRect(x - 26, y - 5, 52, 18)
@@ -274,6 +289,15 @@ function drawEnemy(context: CanvasRenderingContext2D, enemy: Enemy) {
   context.fillStyle = '#ffab3d'
   context.fillRect(x - 5, y + 12, 4, 6)
   context.fillRect(x + 1, y + 12, 4, 6)
+  if (enemy.hp > 1) {
+    const maxHp = enemy.kind === 'tank' ? 4 : 2
+    const width = enemy.kind === 'tank' ? 36 : 24
+    context.fillStyle = '#210e29'
+    context.fillRect(x - width / 2 - 1, y - 22, width + 2, 5)
+    context.fillStyle = '#ffe04b'
+    context.fillRect(x - width / 2, y - 21, (width * enemy.hp) / maxHp, 3)
+  }
+  context.restore()
 }
 
 function drawBoss(context: CanvasRenderingContext2D, boss: Boss) {
@@ -282,28 +306,34 @@ function drawBoss(context: CanvasRenderingContext2D, boss: Boss) {
   const danger = boss.hp < boss.maxHp * 0.35
   const bodyColor = danger ? '#ff405c' : '#743cff'
 
+  context.save()
+  context.translate(x, y)
+  context.scale(1.28, 1.28)
+  context.shadowColor = bodyColor
+  context.shadowBlur = 12
   context.fillStyle = 'rgba(255, 40, 95, 0.18)'
-  context.fillRect(x - 82, y - 30, 164, 64)
+  context.fillRect(-82, -30, 164, 64)
   context.fillStyle = '#24104e'
-  context.fillRect(x - 66, y - 22, 132, 45)
-  context.fillRect(x - 84, y - 4, 30, 25)
-  context.fillRect(x + 54, y - 4, 30, 25)
-  context.fillRect(x - 45, y - 32, 90, 15)
+  context.fillRect(-66, -22, 132, 45)
+  context.fillRect(-84, -4, 30, 25)
+  context.fillRect(54, -4, 30, 25)
+  context.fillRect(-45, -32, 90, 15)
   context.fillStyle = bodyColor
-  context.fillRect(x - 54, y - 18, 108, 30)
-  context.fillRect(x - 75, y, 34, 13)
-  context.fillRect(x + 41, y, 34, 13)
+  context.fillRect(-54, -18, 108, 30)
+  context.fillRect(-75, 0, 34, 13)
+  context.fillRect(41, 0, 34, 13)
   context.fillStyle = '#42dcff'
-  context.fillRect(x - 34, y - 10, 21, 8)
-  context.fillRect(x + 13, y - 10, 21, 8)
+  context.fillRect(-34, -10, 21, 8)
+  context.fillRect(13, -10, 21, 8)
   context.fillStyle = '#ffe04b'
-  context.fillRect(x - 12, y - 8, 24, 20)
+  context.fillRect(-12, -8, 24, 20)
   context.fillStyle = '#ffffff'
-  context.fillRect(x - 5, y - 3, 10, 10)
+  context.fillRect(-5, -3, 10, 10)
   context.fillStyle = '#ff9d31'
-  context.fillRect(x - 37, y + 17, 12, 9)
-  context.fillRect(x - 6, y + 18, 12, 11)
-  context.fillRect(x + 25, y + 17, 12, 9)
+  context.fillRect(-37, 17, 12, 9)
+  context.fillRect(-6, 18, 12, 11)
+  context.fillRect(25, 17, 12, 9)
+  context.restore()
 }
 
 function drawPowerUp(
@@ -413,11 +443,48 @@ function makeExplosion(game: GameModel, x: number, y: number, color: string) {
   }
 }
 
+function playArcadeSound(context: AudioContext, effect: SoundEffect) {
+  const sounds: Record<SoundEffect, {
+    start: number
+    end: number
+    duration: number
+    volume: number
+    type: OscillatorType
+  }> = {
+    start: { start: 330, end: 660, duration: 0.22, volume: 0.045, type: 'triangle' },
+    shot: { start: 680, end: 260, duration: 0.065, volume: 0.018, type: 'square' },
+    enemy: { start: 240, end: 90, duration: 0.14, volume: 0.04, type: 'sawtooth' },
+    powerup: { start: 420, end: 880, duration: 0.2, volume: 0.045, type: 'triangle' },
+    boss: { start: 150, end: 55, duration: 0.65, volume: 0.055, type: 'sawtooth' },
+    'boss-hit': { start: 300, end: 170, duration: 0.07, volume: 0.022, type: 'square' },
+    damage: { start: 180, end: 65, duration: 0.28, volume: 0.05, type: 'sawtooth' },
+    victory: { start: 440, end: 990, duration: 0.5, volume: 0.05, type: 'triangle' },
+    gameover: { start: 300, end: 70, duration: 0.55, volume: 0.05, type: 'triangle' },
+  }
+  const sound = sounds[effect]
+  const oscillator = context.createOscillator()
+  const gain = context.createGain()
+  const now = context.currentTime
+  oscillator.type = sound.type
+  oscillator.frequency.setValueAtTime(sound.start, now)
+  oscillator.frequency.exponentialRampToValueAtTime(sound.end, now + sound.duration)
+  gain.gain.setValueAtTime(0.0001, now)
+  gain.gain.exponentialRampToValueAtTime(sound.volume, now + 0.01)
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + sound.duration)
+  oscillator.connect(gain)
+  gain.connect(context.destination)
+  oscillator.start(now)
+  oscillator.stop(now + sound.duration)
+}
+
 function ArcadeGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const gameRef = useRef<GameModel>(createGame())
   const statusRef = useRef<GameStatus>('ready')
+  const audioContextRef = useRef<AudioContext | null>(null)
+  const soundEnabledRef = useRef(true)
   const [status, setStatus] = useState<GameStatus>('ready')
+  const [soundEnabled, setSoundEnabled] = useState(true)
   const [score, setScore] = useState(0)
   const [lives, setLives] = useState(3)
   const [weaponLevel, setWeaponLevel] = useState(1)
@@ -429,7 +496,34 @@ function ArcadeGame() {
     return Number.isFinite(saved) ? saved : 0
   })
 
+  const playSound = useCallback((effect: SoundEffect) => {
+    const audio = audioContextRef.current
+    if (soundEnabledRef.current && audio) playArcadeSound(audio, effect)
+  }, [])
+
+  const activateAudio = useCallback(() => {
+    if (!soundEnabledRef.current || typeof window.AudioContext === 'undefined') return
+    const audio = audioContextRef.current ?? new window.AudioContext()
+    audioContextRef.current = audio
+    if (audio.state === 'suspended') {
+      void audio.resume().catch((error: unknown) => {
+        console.error('NOVA-84 audio could not start.', error)
+        soundEnabledRef.current = false
+        setSoundEnabled(false)
+      })
+    }
+  }, [])
+
+  const toggleSound = useCallback(() => {
+    const enabled = !soundEnabledRef.current
+    soundEnabledRef.current = enabled
+    setSoundEnabled(enabled)
+    if (enabled) activateAudio()
+  }, [activateAudio])
+
   const startGame = useCallback(() => {
+    activateAudio()
+    playSound('start')
     gameRef.current = createGame()
     statusRef.current = 'playing'
     setScore(0)
@@ -439,7 +533,7 @@ function ArcadeGame() {
     setShieldSeconds(0)
     setBossHealth(-1)
     setStatus('playing')
-  }, [])
+  }, [activateAudio, playSound])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -460,6 +554,7 @@ function ArcadeGame() {
     let frameId = 0
     let previousTime = 0
     let scoreTick = 0
+    let bossHitSoundTimer = 0
 
     const resizeCanvas = () => {
       const bounds = canvas.getBoundingClientRect()
@@ -531,6 +626,7 @@ function ArcadeGame() {
       const game = gameRef.current
 
       if (statusRef.current === 'playing') {
+        bossHitSoundTimer = Math.max(0, bossHitSoundTimer - delta)
         game.elapsed += delta
         game.invulnerable = Math.max(0, game.invulnerable - delta)
         game.rapidTimer = Math.max(0, game.rapidTimer - delta)
@@ -576,6 +672,7 @@ function ArcadeGame() {
               vx: offset * 1.5,
             })
           })
+          playSound('shot')
           game.shotCooldown = game.rapidTimer > 0 ? 0.09 : 0.18
         }
 
@@ -615,6 +712,7 @@ function ArcadeGame() {
             continue
           }
           game.powerUps.splice(powerUpIndex, 1)
+          playSound('powerup')
           if (powerUp.kind === 'spread') {
             if (game.weaponLevel < 3) {
               game.weaponLevel += 1
@@ -649,13 +747,12 @@ function ArcadeGame() {
           game.bossSpawned = true
           game.boss = {
             x: WIDTH / 2,
-            y: -55,
+            y: -30,
             hp: 90,
             maxHp: 90,
             shotTimer: 1.1,
           }
-          game.enemies = []
-          game.enemyBullets = []
+          playSound('boss')
         }
 
         if (!game.bossSpawned) {
@@ -707,7 +804,7 @@ function ArcadeGame() {
         const boss = game.boss
         if (boss) {
           if (boss.y < 112) {
-            boss.y += 88 * delta
+            boss.y += 150 * delta
           } else {
             boss.x = WIDTH / 2 + Math.sin(game.elapsed * 0.9) * 112
             boss.shotTimer -= delta
@@ -762,6 +859,7 @@ function ArcadeGame() {
               makeExplosion(game, enemy.x, enemy.y, color)
               game.enemies.splice(enemyIndex, 1)
               game.score += enemy.kind === 'tank' ? 250 : enemy.kind === 'hunter' ? 150 : 100
+              playSound('enemy')
             }
             continue
           }
@@ -773,6 +871,10 @@ function ArcadeGame() {
           ) {
             game.bullets.splice(bulletIndex, 1)
             game.boss.hp -= 1
+            if (bossHitSoundTimer <= 0) {
+              playSound('boss-hit')
+              bossHitSoundTimer = 0.14
+            }
             game.particles.push({
               x: bullet.x,
               y: bullet.y,
@@ -783,6 +885,7 @@ function ArcadeGame() {
             })
             if (game.boss.hp <= 0) {
               makeExplosion(game, game.boss.x, game.boss.y, '#bd5cff')
+              playSound('victory')
               game.score += 1000
               game.boss = null
               statusRef.current = 'won'
@@ -828,8 +931,10 @@ function ArcadeGame() {
             }
             game.lives -= 1
             game.invulnerable = 1.35
+            playSound('damage')
             setLives(game.lives)
             if (game.lives <= 0) {
+              playSound('gameover')
               statusRef.current = 'over'
               setStatus('over')
               setBest((currentBest) => {
@@ -894,8 +999,11 @@ function ArcadeGame() {
       canvas.removeEventListener('pointermove', handlePointerMove)
       canvas.removeEventListener('pointerup', handlePointerUp)
       canvas.removeEventListener('pointercancel', handlePointerUp)
+      if (audioContextRef.current) {
+        void audioContextRef.current.close()
+      }
     }
-  }, [startGame])
+  }, [playSound, startGame])
 
   const message =
     status === 'ready'
@@ -942,6 +1050,18 @@ function ArcadeGame() {
             </h1>
           </div>
           <div className="flex gap-2 sm:gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              aria-label={soundEnabled ? 'Isključi zvuk' : 'Uključi zvuk'}
+              aria-pressed={soundEnabled}
+              onClick={toggleSound}
+              className="size-12 shrink-0 border-cyan-300/20 bg-[#111735] p-0 text-cyan-100 hover:bg-cyan-300/10 hover:text-white"
+            >
+              {soundEnabled
+                ? <Volume2 aria-hidden="true" className="size-5" />
+                : <VolumeX aria-hidden="true" className="size-5" />}
+            </Button>
             <div className="min-w-24 rounded-xl border border-cyan-300/20 bg-[#111735] px-4 py-3 shadow-[0_0_24px_rgba(27,198,255,0.08)] sm:min-w-28 sm:px-5">
               <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-200/65">Rezultat</span>
               <span aria-live="polite" className="text-2xl font-bold tabular-nums text-[#fff1a8]">{score.toString().padStart(5, '0')}</span>
@@ -1027,8 +1147,16 @@ function ArcadeGame() {
             }}
           />
           {status !== 'playing' && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#080b28]/75 p-5 backdrop-blur-[2px]">
-              <div className="flex max-w-sm flex-col items-center text-center">
+            <div className={`absolute inset-0 flex items-center justify-center p-5 ${
+              status === 'ready'
+                ? 'bg-[#080b28]/75 backdrop-blur-[2px]'
+                : 'bg-[#080b28]/20'
+            }`}>
+              <div className={`flex max-w-sm flex-col items-center rounded-2xl p-5 text-center ${
+                status === 'ready'
+                  ? ''
+                  : 'border border-cyan-300/25 bg-[#080b28]/90 shadow-[0_0_32px_rgba(0,0,0,0.55)] backdrop-blur-sm'
+              }`}>
                 <span className="mb-4 flex size-14 items-center justify-center rounded-xl border border-cyan-300/25 bg-cyan-300/10 text-cyan-200 shadow-[0_0_26px_rgba(0,220,255,0.14)]">
                   {status === 'ready' ? <Zap aria-hidden="true" className="size-6" /> : <RotateCcw aria-hidden="true" className="size-6" />}
                 </span>
