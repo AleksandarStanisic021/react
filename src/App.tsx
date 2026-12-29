@@ -217,6 +217,16 @@ function App() {
               Istraži tehnologije
               <ArrowDown aria-hidden="true" className="size-4" />
             </Button>
+            <Button
+              render={<a href="/runner" />}
+              nativeButton={false}
+              size="lg"
+              variant="outline"
+              className="rounded-lg border-primary/40 bg-background/70"
+            >
+              <Gamepad2 aria-hidden="true" className="size-4" />
+              Igraj Wild Dash
+            </Button>
             <a
               href="https://ui.shadcn.com/docs"
               target="_blank"
