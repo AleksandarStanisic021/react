@@ -18,6 +18,7 @@ const HeroCanvas = lazy(() => import('@/components/hero-canvas'))
 const SnakePage = lazy(() => import('@/components/snake-page'))
 const TempleGame = lazy(() => import('@/components/temple-game'))
 const ArkanoidGame = lazy(() => import('@/components/arkanoid-game'))
+const RunnerGame = lazy(() => import('@/components/runner-game'))
 
 function App() {
   const [isDark, setIsDark] = useState(() =>
@@ -97,6 +98,20 @@ function App() {
     )
   }
 
+  if (window.location.pathname.replace(/\/+$/, '') === '/runner') {
+    return (
+      <Suspense
+        fallback={
+          <main className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">
+            Učitavanje igre...
+          </main>
+        }
+      >
+        <RunnerGame />
+      </Suspense>
+    )
+  }
+
   return (
     <div className="home-page min-h-screen overflow-hidden bg-background text-foreground">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6 sm:px-10">
@@ -135,6 +150,16 @@ function App() {
           >
             <CircleDot aria-hidden="true" className="size-4" />
             <span className="hidden sm:inline">Arkanoid</span>
+          </Button>
+          <Button
+            render={<a href="/runner" />}
+            nativeButton={false}
+            variant="outline"
+            aria-label="Otvori Wild Dash"
+            className="rounded-full px-3 sm:px-4"
+          >
+            <Gamepad2 aria-hidden="true" className="size-4" />
+            <span className="hidden sm:inline">Wild Dash</span>
           </Button>
           <Button
             type="button"
