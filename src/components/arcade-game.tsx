@@ -1471,10 +1471,8 @@ function ArcadeGame() {
                 <h2 className="text-2xl font-bold tracking-wide text-white">{message}</h2>
                 <p className="mt-2 text-sm leading-6 text-[#bdc9e6]">
                   {status === 'ready'
-                    ? 'Preživi talase neprijatelja, pokupi različite orbove i porazi završnog bossa.'
-                    : status === 'won'
-                      ? `Srušio/la si završnog bossa i osvojio/la ${score} poena!`
-                      : `Misija završena. Osvojeni rezultat: ${score}.`}
+                    ? 'Preživi talase, skupljaj nadogradnje i nastavi kroz nivoe sa novim bossovima.'
+                    : `Misija završena. Osvojeni rezultat: ${score}.`}
                 </p>
                 <Button
                   type="button"
@@ -1493,13 +1491,15 @@ function ArcadeGame() {
           <div>
             <h2 className="text-sm font-bold tracking-wide text-cyan-100">KONTROLE</h2>
             <p className="mt-1 text-xs leading-5 text-[#aebbdc]">
-              Strelice / WASD za upravljanje, drži Space za pucanje. Na telefonu prevlači brod — puca automatski.
+              Strelice / WASD za kretanje, Space za pucanje i automatsko lansiranje tracking raketa. X ili dugme BOMBA čisti neprijatelje. Na telefonu prevlači brod.
             </p>
             <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-wide">
               <span className="border border-[#43ffcb]/25 bg-[#43ffcb]/10 px-2 py-1 text-[#43ffcb]">Zeleno: širi rafal</span>
               <span className="border border-[#ffe04b]/25 bg-[#ffe04b]/10 px-2 py-1 text-[#ffe04b]">Žuto: brže pucanje</span>
               <span className="border border-cyan-300/25 bg-cyan-300/10 px-2 py-1 text-cyan-300">Plavo: štit</span>
               <span className="border border-[#ff405c]/25 bg-[#ff405c]/10 px-2 py-1 text-[#ff8999]">Crveno: život</span>
+              <span className="border border-[#ff5c30]/25 bg-[#ff5c30]/10 px-2 py-1 text-[#ff9d75]">Narandžasto: bomba</span>
+              <span className="border border-cyan-300/25 bg-cyan-300/10 px-2 py-1 text-cyan-200">Svetloplavo: tracking rakete</span>
             </div>
           </div>
           <div aria-hidden="true" className="flex items-center gap-2 text-[#ffe04b]">
