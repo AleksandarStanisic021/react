@@ -533,6 +533,8 @@ function ArcadeGame() {
       if (statusRef.current === 'playing') {
         game.elapsed += delta
         game.invulnerable = Math.max(0, game.invulnerable - delta)
+        game.rapidTimer = Math.max(0, game.rapidTimer - delta)
+        game.shieldTimer = Math.max(0, game.shieldTimer - delta)
         game.shotCooldown -= delta
         game.stars.forEach((star) => {
           star.y += star.speed * delta
@@ -574,7 +576,7 @@ function ArcadeGame() {
               vx: offset * 1.5,
             })
           })
-          game.shotCooldown = 0.18
+          game.shotCooldown = game.rapidTimer > 0 ? 0.09 : 0.18
         }
 
         game.bullets.forEach((bullet) => {
@@ -586,14 +588,19 @@ function ArcadeGame() {
         )
 
         game.powerUpTimer -= delta
-        if (game.weaponLevel < 3 && game.powerUpTimer <= 0) {
+        if (!game.bossSpawned && game.powerUpTimer <= 0) {
+          const powerUpKinds: PowerUpKind[] =
+            game.weaponLevel < 3
+              ? ['spread', 'rapid', 'shield', 'repair']
+              : ['rapid', 'shield', 'repair']
           game.powerUps.push({
             x: 34 + Math.random() * (WIDTH - 68),
             y: -16,
             speed: 74,
             phase: Math.random() * Math.PI * 2,
+            kind: powerUpKinds[Math.floor(Math.random() * powerUpKinds.length)],
           })
-          game.powerUpTimer = 9 + Math.random() * 3
+          game.powerUpTimer = 8 + Math.random() * 3
         }
         game.powerUps.forEach((powerUp) => {
           powerUp.y += powerUp.speed * delta
@@ -608,60 +615,217 @@ function ArcadeGame() {
             continue
           }
           game.powerUps.splice(powerUpIndex, 1)
-          game.weaponLevel = Math.min(3, game.weaponLevel + 1)
-          game.score += 50
-          setWeaponLevel(game.weaponLevel)
-          makeExplosion(game, powerUp.x, powerUp.y, '#43ffcb')
+          if (powerUp.kind === 'spread') {
+            if (game.weaponLevel < 3) {
+              game.weaponLevel += 1
+              setWeaponLevel(game.weaponLevel)
+            } else {
+              game.score += 100
+            }
+            makeExplosion(game, powerUp.x, powerUp.y, '#43ffcb')
+          } else if (powerUp.kind === 'rapid') {
+            game.rapidTimer = Math.min(16, game.rapidTimer + 8)
+            makeExplosion(game, powerUp.x, powerUp.y, '#ffe04b')
+          } else if (powerUp.kind === 'shield') {
+            game.shieldTimer = Math.min(14, game.shieldTimer + 7)
+            makeExplosion(game, powerUp.x, powerUp.y, '#42dcff')
+          } else if (game.lives < 3) {
+            game.lives += 1
+            setLives(game.lives)
+            makeExplosion(game, powerUp.x, powerUp.y, '#ff405c')
+          } else {
+            game.score += 100
+            makeExplosion(game, powerUp.x, powerUp.y, '#ff405c')
+          }
         }
         game.powerUps = game.powerUps.filter(
           (powerUp) => powerUp.y < HEIGHT + 20,
         )
 
-        game.spawnTimer -= delta
-        if (game.spawnTimer <= 0) {
-          const kind = Math.random() > 0.28 ? 'scout' : 'heavy'
-          game.enemies.push({
-            x: 30 + Math.random() * (WIDTH - 60),
-            y: -24,
-            speed: 76 + Math.random() * 65 + Math.min(game.score / 60, 75),
-            hp: kind === 'heavy' ? 3 : 1,
-            phase: Math.random() * Math.PI * 2,
-            kind,
-          })
-          game.spawnTimer = Math.max(0.34, 0.94 - game.score / 5000) + Math.random() * 0.28
+        if (
+          !game.bossSpawned &&
+          (game.score >= 1600 || game.elapsed >= 40)
+        ) {
+          game.bossSpawned = true
+          game.boss = {
+            x: WIDTH / 2,
+            y: -55,
+            hp: 90,
+            maxHp: 90,
+            shotTimer: 1.1,
+          }
+          game.enemies = []
+          game.enemyBullets = []
+        }
+
+        if (!game.bossSpawned) {
+          game.spawnTimer -= delta
+          if (game.spawnTimer <= 0) {
+            const roll = Math.random()
+            const kind: EnemyKind =
+              roll < 0.32
+                ? 'scout'
+                : roll < 0.56
+                  ? 'zigzag'
+                  : roll < 0.79
+                    ? 'hunter'
+                    : 'tank'
+            const baseSpeed =
+              kind === 'scout'
+                ? 168
+                : kind === 'zigzag'
+                  ? 126
+                  : kind === 'hunter'
+                    ? 94
+                    : 62
+            game.enemies.push({
+              x: 30 + Math.random() * (WIDTH - 60),
+              y: -24,
+              speed: baseSpeed + Math.min(game.score / 70, 65),
+              hp: kind === 'tank' ? 4 : kind === 'hunter' ? 2 : 1,
+              phase: Math.random() * Math.PI * 2,
+              kind,
+            })
+            game.spawnTimer =
+              Math.max(0.38, 0.96 - game.score / 5000) + Math.random() * 0.3
+          }
         }
 
         game.enemies.forEach((enemy) => {
           enemy.y += enemy.speed * delta
-          enemy.x += Math.sin(game.elapsed * 2.2 + enemy.phase) * 38 * delta
+          if (enemy.kind === 'zigzag') {
+            enemy.x += Math.sin(game.elapsed * 5 + enemy.phase) * 118 * delta
+          } else if (enemy.kind === 'hunter') {
+            enemy.x += Math.sign(game.playerX - enemy.x) * enemy.speed * 0.48 * delta
+          } else {
+            const sway = enemy.kind === 'tank' ? 18 : 30
+            enemy.x += Math.sin(game.elapsed * 2.2 + enemy.phase) * sway * delta
+          }
           enemy.x = Math.max(28, Math.min(WIDTH - 28, enemy.x))
         })
+
+        const boss = game.boss
+        if (boss) {
+          if (boss.y < 112) {
+            boss.y += 88 * delta
+          } else {
+            boss.x = WIDTH / 2 + Math.sin(game.elapsed * 0.9) * 112
+            boss.shotTimer -= delta
+            if (boss.shotTimer <= 0) {
+              const aim = Math.atan2(game.playerY - boss.y, game.playerX - boss.x)
+              ;[-0.32, 0, 0.32].forEach((spread) => {
+                const angle = aim + spread
+                game.enemyBullets.push({
+                  x: boss.x,
+                  y: boss.y + 24,
+                  vx: Math.cos(angle) * 180,
+                  vy: Math.sin(angle) * 180,
+                })
+              })
+              boss.shotTimer = boss.hp < boss.maxHp * 0.35 ? 0.52 : 0.88
+            }
+          }
+        }
+        game.enemyBullets.forEach((bullet) => {
+          bullet.x += bullet.vx * delta
+          bullet.y += bullet.vy * delta
+        })
+        game.enemyBullets = game.enemyBullets.filter(
+          (bullet) =>
+            bullet.y < HEIGHT + 16 &&
+            bullet.x > -16 &&
+            bullet.x < WIDTH + 16,
+        )
 
         for (let bulletIndex = game.bullets.length - 1; bulletIndex >= 0; bulletIndex -= 1) {
           const bullet = game.bullets[bulletIndex]
           const enemyIndex = game.enemies.findIndex(
             (enemy) =>
-              Math.abs(enemy.x - bullet.x) < (enemy.kind === 'heavy' ? 25 : 19) &&
-              Math.abs(enemy.y - bullet.y) < 16,
+              Math.abs(enemy.x - bullet.x) <
+                (enemy.kind === 'tank' ? 31 : enemy.kind === 'zigzag' ? 26 : 20) &&
+              Math.abs(enemy.y - bullet.y) <
+                (enemy.kind === 'tank' ? 20 : 16),
           )
-          if (enemyIndex === -1) continue
-          game.bullets.splice(bulletIndex, 1)
-          const enemy = game.enemies[enemyIndex]
-          enemy.hp -= 1
-          if (enemy.hp <= 0) {
-            makeExplosion(game, enemy.x, enemy.y, enemy.kind === 'heavy' ? '#38e27c' : '#ff405c')
-            game.enemies.splice(enemyIndex, 1)
-            game.score += enemy.kind === 'heavy' ? 250 : 100
+          if (enemyIndex !== -1) {
+            game.bullets.splice(bulletIndex, 1)
+            const enemy = game.enemies[enemyIndex]
+            enemy.hp -= 1
+            if (enemy.hp <= 0) {
+              const color =
+                enemy.kind === 'tank'
+                  ? '#32d06f'
+                  : enemy.kind === 'zigzag'
+                    ? '#bd5cff'
+                    : enemy.kind === 'hunter'
+                      ? '#ffb52e'
+                      : '#ff405c'
+              makeExplosion(game, enemy.x, enemy.y, color)
+              game.enemies.splice(enemyIndex, 1)
+              game.score += enemy.kind === 'tank' ? 250 : enemy.kind === 'hunter' ? 150 : 100
+            }
+            continue
+          }
+
+          if (
+            game.boss &&
+            Math.abs(game.boss.x - bullet.x) < 80 &&
+            Math.abs(game.boss.y - bullet.y) < 32
+          ) {
+            game.bullets.splice(bulletIndex, 1)
+            game.boss.hp -= 1
+            game.particles.push({
+              x: bullet.x,
+              y: bullet.y,
+              vx: (Math.random() - 0.5) * 40,
+              vy: -25,
+              life: 0.18,
+              color: '#ffe04b',
+            })
+            if (game.boss.hp <= 0) {
+              makeExplosion(game, game.boss.x, game.boss.y, '#bd5cff')
+              game.score += 1000
+              game.boss = null
+              statusRef.current = 'won'
+              setStatus('won')
+              setScore(game.score)
+              setBossHealth(0)
+              setBest((currentBest) => {
+                const nextBest = Math.max(currentBest, game.score)
+                localStorage.setItem('nova-84-best', String(nextBest))
+                return nextBest
+              })
+              break
+            }
           }
         }
 
-        if (game.invulnerable <= 0) {
-          const hitIndex = game.enemies.findIndex(
-            (enemy) => Math.hypot(enemy.x - game.playerX, enemy.y - game.playerY) < 28,
-          )
-          if (hitIndex !== -1) {
-            const hit = game.enemies.splice(hitIndex, 1)[0]
-            makeExplosion(game, hit.x, hit.y, '#ff405c')
+        const hitIndex = game.enemies.findIndex(
+          (enemy) => Math.hypot(enemy.x - game.playerX, enemy.y - game.playerY) <
+            (enemy.kind === 'tank' ? 34 : 26),
+        )
+        const enemyBulletIndex = game.enemyBullets.findIndex(
+          (bullet) => Math.hypot(bullet.x - game.playerX, bullet.y - game.playerY) < 18,
+        )
+        if (
+          statusRef.current === 'playing' &&
+          (hitIndex !== -1 || enemyBulletIndex !== -1)
+        ) {
+          if (game.shieldTimer > 0) {
+            game.shieldTimer = Math.max(0, game.shieldTimer - 1.4)
+            if (hitIndex !== -1) {
+              const hit = game.enemies.splice(hitIndex, 1)[0]
+              makeExplosion(game, hit.x, hit.y, '#42dcff')
+            } else {
+              game.enemyBullets.splice(enemyBulletIndex, 1)
+            }
+          } else if (game.invulnerable <= 0) {
+            if (hitIndex !== -1) {
+              const hit = game.enemies.splice(hitIndex, 1)[0]
+              makeExplosion(game, hit.x, hit.y, '#ff405c')
+            } else {
+              game.enemyBullets.splice(enemyBulletIndex, 1)
+              makeExplosion(game, game.playerX, game.playerY, '#ff405c')
+            }
             game.lives -= 1
             game.invulnerable = 1.35
             setLives(game.lives)
@@ -688,6 +852,10 @@ function ArcadeGame() {
         if (time - scoreTick > 100) {
           scoreTick = time
           setScore(game.score)
+          setRapidSeconds(Math.ceil(game.rapidTimer))
+          setShieldSeconds(Math.ceil(game.shieldTimer))
+          if (game.boss) setBossHealth(game.boss.hp)
+          else if (!game.bossSpawned) setBossHealth(-1)
         }
       } else {
         game.elapsed += delta
@@ -729,7 +897,12 @@ function ArcadeGame() {
     }
   }, [startGame])
 
-  const message = status === 'ready' ? 'Pilote, spreman?' : 'Misija završena'
+  const message =
+    status === 'ready'
+      ? 'Pilote, spreman?'
+      : status === 'won'
+        ? 'Boss poražen!'
+        : 'Misija završena'
 
   return (
     <main className="min-h-screen bg-[#07091a] px-4 py-5 text-[#eff5ff] sm:px-8 sm:py-8">
@@ -799,12 +972,44 @@ function ArcadeGame() {
                 ))}
               </span>
             </div>
+            {(rapidSeconds > 0 || shieldSeconds > 0) && (
+              <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#111735] px-3 py-3 text-[10px] font-bold uppercase tracking-wider">
+                {rapidSeconds > 0 && (
+                  <span className="text-[#ffe04b]">BRZO {rapidSeconds}s</span>
+                )}
+                {shieldSeconds > 0 && (
+                  <span className="text-cyan-300">ŠTIT {shieldSeconds}s</span>
+                )}
+              </div>
+            )}
             <div className="hidden min-w-24 rounded-xl border border-[#ffe04b]/20 bg-[#111735] px-4 py-3 sm:block sm:px-5">
               <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#ffe04b]/65">Rekord</span>
               <span className="text-2xl font-bold tabular-nums text-[#ffe04b]">{best.toString().padStart(5, '0')}</span>
             </div>
           </div>
         </section>
+
+        {bossHealth > 0 && (
+          <div className="mx-auto mb-4 w-full max-w-[480px] rounded-lg border border-[#ff405c]/30 bg-[#111735] px-4 py-3">
+            <div className="mb-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.18em]">
+              <span className="text-[#ff8999]">Finalni boss</span>
+              <span className="text-[#ffe04b]">{bossHealth} / 90</span>
+            </div>
+            <div
+              aria-label={`Boss zdravlje: ${bossHealth} od 90`}
+              className="h-2 overflow-hidden bg-[#2b1735]"
+              role="meter"
+              aria-valuemin={0}
+              aria-valuemax={90}
+              aria-valuenow={bossHealth}
+            >
+              <div
+                className="h-full bg-gradient-to-r from-[#ff405c] via-[#bd5cff] to-[#ffe04b] transition-[width]"
+                style={{ width: `${Math.max(0, Math.min(100, (bossHealth / 90) * 100))}%` }}
+              />
+            </div>
+          </div>
+        )}
 
         <div className="relative mx-auto aspect-[3/4] w-full max-w-[480px] overflow-hidden rounded-2xl border-2 border-cyan-300/35 bg-[#080b28] shadow-[0_0_60px_rgba(0,194,255,0.15)]">
           <canvas
@@ -830,8 +1035,10 @@ function ArcadeGame() {
                 <h2 className="text-2xl font-bold tracking-wide text-white">{message}</h2>
                 <p className="mt-2 text-sm leading-6 text-[#bdc9e6]">
                   {status === 'ready'
-                    ? 'Probij se kroz talase neprijateljskih letelica i pokupi svetleće orbove za jači rafal.'
-                    : `Misija završena. Osvojeni rezultat: ${score}.`}
+                    ? 'Preživi talase neprijatelja, pokupi različite orbove i porazi završnog bossa.'
+                    : status === 'won'
+                      ? `Srušio/la si završnog bossa i osvojio/la ${score} poena!`
+                      : `Misija završena. Osvojeni rezultat: ${score}.`}
                 </p>
                 <Button
                   type="button"
@@ -850,8 +1057,14 @@ function ArcadeGame() {
           <div>
             <h2 className="text-sm font-bold tracking-wide text-cyan-100">KONTROLE</h2>
             <p className="mt-1 text-xs leading-5 text-[#aebbdc]">
-              Strelice / WASD za upravljanje, drži Space za pucanje. Pokupi orbove da unaprediš rafal. Na telefonu prevlači brod — puca automatski.
+              Strelice / WASD za upravljanje, drži Space za pucanje. Na telefonu prevlači brod — puca automatski.
             </p>
+            <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-wide">
+              <span className="border border-[#43ffcb]/25 bg-[#43ffcb]/10 px-2 py-1 text-[#43ffcb]">Zeleno: širi rafal</span>
+              <span className="border border-[#ffe04b]/25 bg-[#ffe04b]/10 px-2 py-1 text-[#ffe04b]">Žuto: brže pucanje</span>
+              <span className="border border-cyan-300/25 bg-cyan-300/10 px-2 py-1 text-cyan-300">Plavo: štit</span>
+              <span className="border border-[#ff405c]/25 bg-[#ff405c]/10 px-2 py-1 text-[#ff8999]">Crveno: život</span>
+            </div>
           </div>
           <div aria-hidden="true" className="flex items-center gap-2 text-[#ffe04b]">
             <span className="rounded-md border border-[#ffe04b]/25 bg-[#ffe04b]/10 px-3 py-2 text-xs font-bold">
