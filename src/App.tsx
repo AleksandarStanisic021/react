@@ -18,7 +18,7 @@ const HeroCanvas = lazy(() => import('@/components/hero-canvas'))
 const SnakePage = lazy(() => import('@/components/snake-page'))
 const TempleGame = lazy(() => import('@/components/temple-game'))
 const ArkanoidGame = lazy(() => import('@/components/arkanoid-game'))
-const RunnerGame = lazy(() => import('@/components/runner-game'))
+const ArcadeGame = lazy(() => import('@/components/arcade-game'))
 
 function App() {
   const [isDark, setIsDark] = useState(() =>
@@ -98,7 +98,11 @@ function App() {
     )
   }
 
-  if (window.location.pathname.replace(/\/+$/, '') === '/runner') {
+  if (
+    ['/arcade', '/runner'].includes(
+      window.location.pathname.replace(/\/+$/, ''),
+    )
+  ) {
     return (
       <Suspense
         fallback={
@@ -107,7 +111,7 @@ function App() {
           </main>
         }
       >
-        <RunnerGame />
+        <ArcadeGame />
       </Suspense>
     )
   }
@@ -152,14 +156,14 @@ function App() {
             <span className="hidden sm:inline">Arkanoid</span>
           </Button>
           <Button
-            render={<a href="/runner" />}
+            render={<a href="/arcade" />}
             nativeButton={false}
             variant="outline"
-            aria-label="Otvori Wild Dash"
+            aria-label="Otvori NOVA-84"
             className="rounded-full px-3 sm:px-4"
           >
             <Gamepad2 aria-hidden="true" className="size-4" />
-            <span className="hidden sm:inline">Wild Dash</span>
+            <span className="hidden sm:inline">NOVA-84</span>
           </Button>
           <Button
             type="button"
@@ -218,14 +222,14 @@ function App() {
               <ArrowDown aria-hidden="true" className="size-4" />
             </Button>
             <Button
-              render={<a href="/runner" />}
+              render={<a href="/arcade" />}
               nativeButton={false}
               size="lg"
               variant="outline"
               className="rounded-lg border-primary/40 bg-background/70"
             >
               <Gamepad2 aria-hidden="true" className="size-4" />
-              Igraj Wild Dash
+              Igraj NOVA-84
             </Button>
             <a
               href="https://ui.shadcn.com/docs"
