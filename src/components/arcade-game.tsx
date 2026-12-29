@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   CircleDot,
   Compass,
+  Bomb,
   Gamepad2,
   Heart,
   Home,
   Play,
+  Rocket,
   RotateCcw,
   Zap,
   Volume2,
@@ -20,10 +22,12 @@ const PLAYER_SPEED = 300
 const PLAYER_Y_MIN = 385
 const PLAYER_Y_MAX = 586
 
-type GameStatus = 'ready' | 'playing' | 'over' | 'won'
+type GameStatus = 'ready' | 'playing' | 'over'
 type SoundEffect =
   | 'start'
   | 'shot'
+  | 'rocket'
+  | 'bomb'
   | 'enemy'
   | 'powerup'
   | 'boss'
@@ -32,9 +36,17 @@ type SoundEffect =
   | 'victory'
   | 'gameover'
 type Star = { x: number; y: number; speed: number; size: number; color: string }
-type Bullet = { x: number; y: number; speed: number; vx: number }
+type Bullet = {
+  x: number
+  y: number
+  speed: number
+  vx: number
+  vy?: number
+  damage?: number
+  homing?: boolean
+}
 type EnemyBullet = { x: number; y: number; vx: number; vy: number }
-type PowerUpKind = 'spread' | 'rapid' | 'shield' | 'repair'
+type PowerUpKind = 'spread' | 'rapid' | 'shield' | 'repair' | 'bomb' | 'homing'
 type PowerUp = {
   x: number
   y: number
@@ -51,7 +63,9 @@ type Enemy = {
   phase: number
   kind: EnemyKind
 }
+type BossKind = 'overlord' | 'manta' | 'dreadnought'
 type Boss = {
+  kind: BossKind
   x: number
   y: number
   hp: number
@@ -77,7 +91,15 @@ type GameModel = {
   weaponLevel: number
   rapidTimer: number
   shieldTimer: number
+  bombs: number
+  rocketAmmo: number
+  rocketCooldown: number
   elapsed: number
+  level: number
+  levelElapsed: number
+  levelIntroTimer: number
+  nextBossScore: number
+  nextBossKind: BossKind
   spawnTimer: number
   powerUpTimer: number
   shotCooldown: number
@@ -91,6 +113,18 @@ type GameModel = {
   enemies: Enemy[]
   particles: Particle[]
   keys: Set<string>
+}
+
+const BOSS_KINDS: BossKind[] = ['overlord', 'manta', 'dreadnought']
+const BOSS_NAMES: Record<BossKind, string> = {
+  overlord: 'OVERLORD',
+  manta: 'MANTA',
+  dreadnought: 'DREADNOUGHT',
+}
+
+function randomBossKind(except?: BossKind): BossKind {
+  const choices = BOSS_KINDS.filter((kind) => kind !== except)
+  return choices[Math.floor(Math.random() * choices.length)]
 }
 
 function createGame(): GameModel {
@@ -107,7 +141,15 @@ function createGame(): GameModel {
     weaponLevel: 1,
     rapidTimer: 0,
     shieldTimer: 0,
+    bombs: 0,
+    rocketAmmo: 0,
+    rocketCooldown: 0,
     elapsed: 0,
+    level: 1,
+    levelElapsed: 0,
+    levelIntroTimer: 0,
+    nextBossScore: 1600,
+    nextBossKind: randomBossKind(),
     spawnTimer: 0.6,
     powerUpTimer: 2.5,
     shotCooldown: 0,
@@ -304,7 +346,13 @@ function drawBoss(context: CanvasRenderingContext2D, boss: Boss) {
   const x = Math.round(boss.x)
   const y = Math.round(boss.y)
   const danger = boss.hp < boss.maxHp * 0.35
-  const bodyColor = danger ? '#ff405c' : '#743cff'
+  const bodyColor = danger
+    ? '#ff405c'
+    : boss.kind === 'manta'
+      ? '#1679d3'
+      : boss.kind === 'dreadnought'
+        ? '#b12648'
+        : '#743cff'
 
   context.save()
   context.translate(x, y)
@@ -313,26 +361,71 @@ function drawBoss(context: CanvasRenderingContext2D, boss: Boss) {
   context.shadowBlur = 12
   context.fillStyle = 'rgba(255, 40, 95, 0.18)'
   context.fillRect(-82, -30, 164, 64)
-  context.fillStyle = '#24104e'
-  context.fillRect(-66, -22, 132, 45)
-  context.fillRect(-84, -4, 30, 25)
-  context.fillRect(54, -4, 30, 25)
-  context.fillRect(-45, -32, 90, 15)
-  context.fillStyle = bodyColor
-  context.fillRect(-54, -18, 108, 30)
-  context.fillRect(-75, 0, 34, 13)
-  context.fillRect(41, 0, 34, 13)
-  context.fillStyle = '#42dcff'
-  context.fillRect(-34, -10, 21, 8)
-  context.fillRect(13, -10, 21, 8)
-  context.fillStyle = '#ffe04b'
-  context.fillRect(-12, -8, 24, 20)
-  context.fillStyle = '#ffffff'
-  context.fillRect(-5, -3, 10, 10)
-  context.fillStyle = '#ff9d31'
-  context.fillRect(-37, 17, 12, 9)
-  context.fillRect(-6, 18, 12, 11)
-  context.fillRect(25, 17, 12, 9)
+  if (boss.kind === 'manta') {
+    context.fillStyle = '#10234d'
+    context.fillRect(-47, -17, 94, 38)
+    context.fillRect(-82, -5, 37, 20)
+    context.fillRect(45, -5, 37, 20)
+    context.fillRect(-70, -18, 24, 13)
+    context.fillRect(46, -18, 24, 13)
+    context.fillStyle = bodyColor
+    context.fillRect(-40, -13, 80, 29)
+    context.fillRect(-76, -3, 34, 13)
+    context.fillRect(42, -3, 34, 13)
+    context.fillStyle = '#42dcff'
+    context.fillRect(-28, -10, 16, 8)
+    context.fillRect(12, -10, 16, 8)
+    context.fillStyle = '#ffe04b'
+    context.fillRect(-9, -5, 18, 19)
+    context.fillStyle = '#ffffff'
+    context.fillRect(-4, -1, 8, 8)
+    context.fillStyle = '#ff9d31'
+    context.fillRect(-28, 17, 12, 9)
+    context.fillRect(16, 17, 12, 9)
+  } else if (boss.kind === 'dreadnought') {
+    context.fillStyle = '#24104e'
+    context.fillRect(-70, -21, 140, 43)
+    context.fillRect(-86, -8, 28, 30)
+    context.fillRect(58, -8, 28, 30)
+    context.fillStyle = bodyColor
+    context.fillRect(-57, -17, 114, 32)
+    context.fillRect(-78, -2, 34, 17)
+    context.fillRect(44, -2, 34, 17)
+    context.fillStyle = '#ffe04b'
+    context.fillRect(-40, -27, 24, 15)
+    context.fillRect(16, -27, 24, 15)
+    context.fillRect(-11, -9, 22, 25)
+    context.fillStyle = '#42dcff'
+    context.fillRect(-34, -9, 13, 7)
+    context.fillRect(21, -9, 13, 7)
+    context.fillStyle = '#ffffff'
+    context.fillRect(-4, -3, 8, 9)
+    context.fillStyle = '#ff9d31'
+    context.fillRect(-42, 18, 15, 10)
+    context.fillRect(-7, 18, 14, 12)
+    context.fillRect(27, 18, 15, 10)
+  } else {
+    context.fillStyle = '#24104e'
+    context.fillRect(-66, -22, 132, 45)
+    context.fillRect(-84, -4, 30, 25)
+    context.fillRect(54, -4, 30, 25)
+    context.fillRect(-45, -32, 90, 15)
+    context.fillStyle = bodyColor
+    context.fillRect(-54, -18, 108, 30)
+    context.fillRect(-75, 0, 34, 13)
+    context.fillRect(41, 0, 34, 13)
+    context.fillStyle = '#42dcff'
+    context.fillRect(-34, -10, 21, 8)
+    context.fillRect(13, -10, 21, 8)
+    context.fillStyle = '#ffe04b'
+    context.fillRect(-12, -8, 24, 20)
+    context.fillStyle = '#ffffff'
+    context.fillRect(-5, -3, 10, 10)
+    context.fillStyle = '#ff9d31'
+    context.fillRect(-37, 17, 12, 9)
+    context.fillRect(-6, 18, 12, 11)
+    context.fillRect(25, 17, 12, 9)
+  }
   context.restore()
 }
 
@@ -376,7 +469,7 @@ function drawPowerUp(
     context.fillRect(x - 5, y - 6, 10, 11)
     context.fillStyle = '#ffffff'
     context.fillRect(x - 2, y - 4, 4, 5)
-  } else {
+  } else if (powerUp.kind === 'repair') {
     context.fillStyle = 'rgba(255, 64, 92, 0.22)'
     context.fillRect(x - 12 - pulse, y - 12 - pulse, 24 + pulse * 2, 24 + pulse * 2)
     context.fillStyle = '#ad173f'
@@ -387,6 +480,32 @@ function drawPowerUp(
     context.fillRect(x - 6, y, 12, 6)
     context.fillStyle = '#ffffff'
     context.fillRect(x - 2, y - 4, 3, 3)
+  } else if (powerUp.kind === 'bomb') {
+    context.fillStyle = 'rgba(255, 92, 48, 0.3)'
+    context.fillRect(x - 14 - pulse, y - 14 - pulse, 28 + pulse * 2, 28 + pulse * 2)
+    context.fillStyle = '#4a1730'
+    context.fillRect(x - 9, y - 7, 18, 17)
+    context.fillStyle = '#ff5c30'
+    context.fillRect(x - 7, y - 6, 14, 13)
+    context.fillStyle = '#ffe04b'
+    context.fillRect(x - 3, y - 11, 6, 5)
+    context.fillRect(x + 4, y - 13, 5, 3)
+    context.fillStyle = '#ffffff'
+    context.fillRect(x - 3, y - 3, 3, 3)
+  } else {
+    context.fillStyle = 'rgba(66, 220, 255, 0.28)'
+    context.fillRect(x - 14 - pulse, y - 14 - pulse, 28 + pulse * 2, 28 + pulse * 2)
+    context.fillStyle = '#154eaa'
+    context.fillRect(x - 10, y - 5, 17, 10)
+    context.fillRect(x - 7, y - 8, 9, 16)
+    context.fillStyle = '#42dcff'
+    context.fillRect(x - 9, y - 3, 15, 6)
+    context.fillRect(x + 6, y - 2, 5, 4)
+    context.fillStyle = '#ffe04b'
+    context.fillRect(x - 8, y + 6, 4, 4)
+    context.fillRect(x - 8, y - 10, 4, 4)
+    context.fillStyle = '#ffffff'
+    context.fillRect(x - 4, y - 1, 5, 2)
   }
 }
 
@@ -394,6 +513,23 @@ function drawGame(context: CanvasRenderingContext2D, game: GameModel) {
   drawBackground(context, game)
 
   game.bullets.forEach((bullet) => {
+    if (bullet.homing) {
+      context.save()
+      context.translate(bullet.x, bullet.y)
+      context.rotate(Math.atan2(bullet.vy ?? -bullet.speed, bullet.vx))
+      context.fillStyle = 'rgba(66, 220, 255, 0.35)'
+      context.fillRect(-13, -5, 24, 10)
+      context.fillStyle = '#154eaa'
+      context.fillRect(-9, -4, 15, 8)
+      context.fillStyle = '#42dcff'
+      context.fillRect(-8, -2, 15, 4)
+      context.fillStyle = '#ffe04b'
+      context.fillRect(-12, -2, 4, 4)
+      context.fillStyle = '#ffffff'
+      context.fillRect(4, -1, 5, 2)
+      context.restore()
+      return
+    }
     context.fillStyle = 'rgba(255, 224, 75, 0.28)'
     context.fillRect(bullet.x - 6, bullet.y - 12, 12, 22)
     context.fillStyle = '#ffe04b'
@@ -425,6 +561,22 @@ function drawGame(context: CanvasRenderingContext2D, game: GameModel) {
   })
   context.globalAlpha = 1
 
+  if (game.levelIntroTimer > 0) {
+    context.globalAlpha = Math.min(1, game.levelIntroTimer)
+    context.fillStyle = 'rgba(8, 11, 40, 0.82)'
+    context.fillRect(74, 270, WIDTH - 148, 88)
+    context.strokeStyle = '#42dcff'
+    context.strokeRect(74, 270, WIDTH - 148, 88)
+    context.fillStyle = '#ffe04b'
+    context.font = 'bold 24px monospace'
+    context.textAlign = 'center'
+    context.fillText(`NIVO ${game.level}`, WIDTH / 2, 306)
+    context.fillStyle = '#ffffff'
+    context.font = 'bold 13px monospace'
+    context.fillText('NOVI BOSS SE PRIBLIŽAVA', WIDTH / 2, 334)
+    context.globalAlpha = 1
+  }
+
   drawShip(context, game)
 }
 
@@ -453,6 +605,8 @@ function playArcadeSound(context: AudioContext, effect: SoundEffect) {
   }> = {
     start: { start: 330, end: 660, duration: 0.22, volume: 0.045, type: 'triangle' },
     shot: { start: 680, end: 260, duration: 0.065, volume: 0.018, type: 'square' },
+    rocket: { start: 250, end: 720, duration: 0.28, volume: 0.035, type: 'sawtooth' },
+    bomb: { start: 100, end: 35, duration: 0.7, volume: 0.07, type: 'sawtooth' },
     enemy: { start: 240, end: 90, duration: 0.14, volume: 0.04, type: 'sawtooth' },
     powerup: { start: 420, end: 880, duration: 0.2, volume: 0.045, type: 'triangle' },
     boss: { start: 150, end: 55, duration: 0.65, volume: 0.055, type: 'sawtooth' },
@@ -487,10 +641,15 @@ function ArcadeGame() {
   const [soundEnabled, setSoundEnabled] = useState(true)
   const [score, setScore] = useState(0)
   const [lives, setLives] = useState(3)
+  const [level, setLevel] = useState(1)
   const [weaponLevel, setWeaponLevel] = useState(1)
+  const [bombs, setBombs] = useState(0)
+  const [rocketAmmo, setRocketAmmo] = useState(0)
   const [rapidSeconds, setRapidSeconds] = useState(0)
   const [shieldSeconds, setShieldSeconds] = useState(0)
   const [bossHealth, setBossHealth] = useState(-1)
+  const [bossMaxHealth, setBossMaxHealth] = useState(0)
+  const [bossName, setBossName] = useState('')
   const [best, setBest] = useState(() => {
     const saved = Number(localStorage.getItem('nova-84-best') ?? 0)
     return Number.isFinite(saved) ? saved : 0
@@ -521,6 +680,67 @@ function ArcadeGame() {
     if (enabled) activateAudio()
   }, [activateAudio])
 
+  const advanceLevel = useCallback((game: GameModel) => {
+    const defeatedBoss = game.boss
+    if (!defeatedBoss) return
+
+    makeExplosion(game, defeatedBoss.x, defeatedBoss.y, '#ffe04b')
+    game.score += 1000
+    game.level += 1
+    game.levelElapsed = 0
+    game.levelIntroTimer = 3
+    game.nextBossScore = game.score + 1400
+    game.nextBossKind = randomBossKind(defeatedBoss.kind)
+    game.boss = null
+    game.bossSpawned = false
+    game.enemies = []
+    game.enemyBullets = []
+    game.bullets = []
+    game.powerUps = []
+    game.spawnTimer = 0.8
+    game.powerUpTimer = 1.5
+    game.lives = Math.min(3, game.lives + 1)
+
+    playSound('victory')
+    setScore(game.score)
+    setLives(game.lives)
+    setLevel(game.level)
+    setBossHealth(-1)
+    setBossMaxHealth(0)
+    setBossName('')
+    setBest((currentBest) => {
+      const nextBest = Math.max(currentBest, game.score)
+      localStorage.setItem('nova-84-best', String(nextBest))
+      return nextBest
+    })
+  }, [playSound])
+
+  const triggerBomb = useCallback(() => {
+    const game = gameRef.current
+    if (statusRef.current !== 'playing' || game.bombs <= 0) return
+
+    game.bombs -= 1
+    game.enemies.forEach((enemy) => {
+      makeExplosion(game, enemy.x, enemy.y, '#ff5c30')
+      game.score += enemy.kind === 'tank' ? 250 : enemy.kind === 'hunter' ? 150 : 100
+    })
+    game.enemies = []
+    game.enemyBullets = []
+    makeExplosion(game, game.playerX, game.playerY - 100, '#ff5c30')
+    playSound('bomb')
+    setBombs(game.bombs)
+    setScore(game.score)
+
+    if (game.boss) {
+      game.boss.hp = Math.max(0, game.boss.hp - 18)
+      if (game.boss.hp === 0) {
+        advanceLevel(game)
+      } else {
+        setBossHealth(game.boss.hp)
+      }
+    }
+  }, [advanceLevel, playSound])
+
   const startGame = useCallback(() => {
     activateAudio()
     playSound('start')
@@ -528,10 +748,15 @@ function ArcadeGame() {
     statusRef.current = 'playing'
     setScore(0)
     setLives(3)
+    setLevel(1)
     setWeaponLevel(1)
+    setBombs(0)
+    setRocketAmmo(0)
     setRapidSeconds(0)
     setShieldSeconds(0)
     setBossHealth(-1)
+    setBossMaxHealth(0)
+    setBossName('')
     setStatus('playing')
   }, [activateAudio, playSound])
 
@@ -609,6 +834,7 @@ function ArcadeGame() {
       ) {
         startGame()
       }
+      if (key === 'x' && !gameRef.current.keys.has(key)) triggerBomb()
       gameRef.current.keys.add(key)
     }
 
@@ -628,9 +854,12 @@ function ArcadeGame() {
       if (statusRef.current === 'playing') {
         bossHitSoundTimer = Math.max(0, bossHitSoundTimer - delta)
         game.elapsed += delta
+        game.levelElapsed += delta
+        game.levelIntroTimer = Math.max(0, game.levelIntroTimer - delta)
         game.invulnerable = Math.max(0, game.invulnerable - delta)
         game.rapidTimer = Math.max(0, game.rapidTimer - delta)
         game.shieldTimer = Math.max(0, game.shieldTimer - delta)
+        game.rocketCooldown = Math.max(0, game.rocketCooldown - delta)
         game.shotCooldown -= delta
         game.stars.forEach((star) => {
           star.y += star.speed * delta
@@ -673,12 +902,55 @@ function ArcadeGame() {
             })
           })
           playSound('shot')
+          if (game.rocketAmmo > 0 && game.rocketCooldown <= 0) {
+            game.bullets.push({
+              x: game.playerX,
+              y: game.playerY - 18,
+              speed: 330,
+              vx: 0,
+              vy: -330,
+              damage: 5,
+              homing: true,
+            })
+            game.rocketAmmo -= 1
+            game.rocketCooldown = 0.45
+            setRocketAmmo(game.rocketAmmo)
+            playSound('rocket')
+          }
           game.shotCooldown = game.rapidTimer > 0 ? 0.09 : 0.18
         }
 
         game.bullets.forEach((bullet) => {
-          bullet.x += bullet.vx * delta
-          bullet.y -= bullet.speed * delta
+          if (bullet.homing) {
+            let targetX = bullet.x
+            let targetY = -50
+            let nearestDistance = Number.POSITIVE_INFINITY
+            game.enemies.forEach((enemy) => {
+              const distance = Math.hypot(enemy.x - bullet.x, enemy.y - bullet.y)
+              if (distance < nearestDistance) {
+                nearestDistance = distance
+                targetX = enemy.x
+                targetY = enemy.y
+              }
+            })
+            if (game.boss) {
+              const distance = Math.hypot(game.boss.x - bullet.x, game.boss.y - bullet.y)
+              if (distance < nearestDistance) {
+                targetX = game.boss.x
+                targetY = game.boss.y
+              }
+            }
+            const distance = Math.max(1, Math.hypot(targetX - bullet.x, targetY - bullet.y))
+            const turn = Math.min(delta * 4.5, 1)
+            bullet.vy ??= -bullet.speed
+            bullet.vx += ((targetX - bullet.x) / distance * bullet.speed - bullet.vx) * turn
+            bullet.vy += ((targetY - bullet.y) / distance * bullet.speed - bullet.vy) * turn
+            bullet.x += bullet.vx * delta
+            bullet.y += bullet.vy * delta
+          } else {
+            bullet.x += bullet.vx * delta
+            bullet.y -= bullet.speed * delta
+          }
         })
         game.bullets = game.bullets.filter(
           (bullet) => bullet.y > -20 && bullet.x > -10 && bullet.x < WIDTH + 10,
@@ -688,8 +960,8 @@ function ArcadeGame() {
         if (!game.bossSpawned && game.powerUpTimer <= 0) {
           const powerUpKinds: PowerUpKind[] =
             game.weaponLevel < 3
-              ? ['spread', 'rapid', 'shield', 'repair']
-              : ['rapid', 'shield', 'repair']
+              ? ['spread', 'rapid', 'shield', 'repair', 'bomb', 'homing']
+              : ['rapid', 'shield', 'repair', 'bomb', 'homing']
           game.powerUps.push({
             x: 34 + Math.random() * (WIDTH - 68),
             y: -16,
@@ -727,13 +999,26 @@ function ArcadeGame() {
           } else if (powerUp.kind === 'shield') {
             game.shieldTimer = Math.min(14, game.shieldTimer + 7)
             makeExplosion(game, powerUp.x, powerUp.y, '#42dcff')
-          } else if (game.lives < 3) {
-            game.lives += 1
-            setLives(game.lives)
+          } else if (powerUp.kind === 'repair') {
+            if (game.lives < 3) {
+              game.lives += 1
+              setLives(game.lives)
+            } else {
+              game.score += 100
+            }
             makeExplosion(game, powerUp.x, powerUp.y, '#ff405c')
+          } else if (powerUp.kind === 'bomb') {
+            if (game.bombs < 5) {
+              game.bombs += 1
+              setBombs(game.bombs)
+            } else {
+              game.score += 100
+            }
+            makeExplosion(game, powerUp.x, powerUp.y, '#ff5c30')
           } else {
-            game.score += 100
-            makeExplosion(game, powerUp.x, powerUp.y, '#ff405c')
+            game.rocketAmmo = Math.min(30, game.rocketAmmo + 8)
+            setRocketAmmo(game.rocketAmmo)
+            makeExplosion(game, powerUp.x, powerUp.y, '#42dcff')
           }
         }
         game.powerUps = game.powerUps.filter(
@@ -742,16 +1027,21 @@ function ArcadeGame() {
 
         if (
           !game.bossSpawned &&
-          (game.score >= 1600 || game.elapsed >= 40)
+          (game.score >= game.nextBossScore || game.levelElapsed >= 40)
         ) {
           game.bossSpawned = true
+          const bossHealth = 90 + (game.level - 1) * 20
           game.boss = {
+            kind: game.nextBossKind,
             x: WIDTH / 2,
             y: -30,
-            hp: 90,
-            maxHp: 90,
+            hp: bossHealth,
+            maxHp: bossHealth,
             shotTimer: 1.1,
           }
+          setBossHealth(bossHealth)
+          setBossMaxHealth(bossHealth)
+          setBossName(BOSS_NAMES[game.nextBossKind])
           playSound('boss')
         }
 
@@ -778,13 +1068,14 @@ function ArcadeGame() {
             game.enemies.push({
               x: 30 + Math.random() * (WIDTH - 60),
               y: -24,
-              speed: baseSpeed + Math.min(game.score / 70, 65),
+              speed: baseSpeed + Math.min(game.score / 70, 65) + (game.level - 1) * 8,
               hp: kind === 'tank' ? 4 : kind === 'hunter' ? 2 : 1,
               phase: Math.random() * Math.PI * 2,
               kind,
             })
             game.spawnTimer =
-              Math.max(0.38, 0.96 - game.score / 5000) + Math.random() * 0.3
+              Math.max(0.32, 0.96 - game.score / 5000 - (game.level - 1) * 0.04) +
+              Math.random() * 0.3
           }
         }
 
@@ -810,16 +1101,26 @@ function ArcadeGame() {
             boss.shotTimer -= delta
             if (boss.shotTimer <= 0) {
               const aim = Math.atan2(game.playerY - boss.y, game.playerX - boss.x)
-              ;[-0.32, 0, 0.32].forEach((spread) => {
+              const spreads =
+                boss.kind === 'manta'
+                  ? [-0.64, -0.32, 0, 0.32, 0.64]
+                  : boss.kind === 'dreadnought'
+                    ? [-0.15, 0.15]
+                    : [-0.32, 0, 0.32]
+              spreads.forEach((spread) => {
                 const angle = aim + spread
+                const speed = boss.kind === 'dreadnought' ? 230 : 180
                 game.enemyBullets.push({
                   x: boss.x,
                   y: boss.y + 24,
-                  vx: Math.cos(angle) * 180,
-                  vy: Math.sin(angle) * 180,
+                  vx: Math.cos(angle) * speed,
+                  vy: Math.sin(angle) * speed,
                 })
               })
-              boss.shotTimer = boss.hp < boss.maxHp * 0.35 ? 0.52 : 0.88
+              boss.shotTimer =
+                boss.hp < boss.maxHp * 0.35
+                  ? 0.48
+                  : Math.max(0.55, 0.88 - (game.level - 1) * 0.025)
             }
           }
         }
@@ -846,7 +1147,7 @@ function ArcadeGame() {
           if (enemyIndex !== -1) {
             game.bullets.splice(bulletIndex, 1)
             const enemy = game.enemies[enemyIndex]
-            enemy.hp -= 1
+            enemy.hp -= bullet.damage ?? 1
             if (enemy.hp <= 0) {
               const color =
                 enemy.kind === 'tank'
@@ -870,7 +1171,7 @@ function ArcadeGame() {
             Math.abs(game.boss.y - bullet.y) < 32
           ) {
             game.bullets.splice(bulletIndex, 1)
-            game.boss.hp -= 1
+            game.boss.hp -= bullet.damage ?? 1
             if (bossHitSoundTimer <= 0) {
               playSound('boss-hit')
               bossHitSoundTimer = 0.14
@@ -884,19 +1185,7 @@ function ArcadeGame() {
               color: '#ffe04b',
             })
             if (game.boss.hp <= 0) {
-              makeExplosion(game, game.boss.x, game.boss.y, '#bd5cff')
-              playSound('victory')
-              game.score += 1000
-              game.boss = null
-              statusRef.current = 'won'
-              setStatus('won')
-              setScore(game.score)
-              setBossHealth(0)
-              setBest((currentBest) => {
-                const nextBest = Math.max(currentBest, game.score)
-                localStorage.setItem('nova-84-best', String(nextBest))
-                return nextBest
-              })
+              advanceLevel(game)
               break
             }
           }
@@ -1003,14 +1292,12 @@ function ArcadeGame() {
         void audioContextRef.current.close()
       }
     }
-  }, [playSound, startGame])
+  }, [advanceLevel, playSound, startGame, triggerBomb])
 
   const message =
     status === 'ready'
       ? 'Pilote, spreman?'
-      : status === 'won'
-        ? 'Boss poražen!'
-        : 'Misija završena'
+      : 'Misija završena'
 
   return (
     <main className="min-h-screen bg-[#07091a] px-4 py-5 text-[#eff5ff] sm:px-8 sm:py-8">
@@ -1049,7 +1336,7 @@ function ArcadeGame() {
               NOVA<span className="text-[#ff405c]">-84</span>
             </h1>
           </div>
-          <div className="flex gap-2 sm:gap-3">
+          <div className="flex max-w-full flex-wrap justify-end gap-2 sm:gap-3">
             <Button
               type="button"
               variant="outline"
@@ -1062,6 +1349,10 @@ function ArcadeGame() {
                 ? <Volume2 aria-hidden="true" className="size-5" />
                 : <VolumeX aria-hidden="true" className="size-5" />}
             </Button>
+            <div className="rounded-xl border border-cyan-300/20 bg-[#111735] px-4 py-3">
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-200/65">Nivo</span>
+              <span className="text-2xl font-bold tabular-nums text-cyan-100">{level}</span>
+            </div>
             <div className="min-w-24 rounded-xl border border-cyan-300/20 bg-[#111735] px-4 py-3 shadow-[0_0_24px_rgba(27,198,255,0.08)] sm:min-w-28 sm:px-5">
               <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-200/65">Rezultat</span>
               <span aria-live="polite" className="text-2xl font-bold tabular-nums text-[#fff1a8]">{score.toString().padStart(5, '0')}</span>
@@ -1074,6 +1365,23 @@ function ArcadeGame() {
                 ))}
               </span>
             </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={triggerBomb}
+              disabled={bombs === 0 || status !== 'playing'}
+              aria-label={`Iskoristi bombu, preostalo: ${bombs}`}
+              className="h-auto min-h-12 border-[#ff5c30]/30 bg-[#111735] px-3 py-2 text-[#ff9d75] hover:bg-[#ff5c30]/10 hover:text-white"
+            >
+              <Bomb aria-hidden="true" className="size-4" />
+              <span className="text-xs font-bold">BOMBA {bombs}</span>
+            </Button>
+            {rocketAmmo > 0 && (
+              <div className="flex items-center gap-2 rounded-xl border border-cyan-300/25 bg-[#111735] px-3 py-3 text-xs font-bold text-cyan-200">
+                <Rocket aria-hidden="true" className="size-4" />
+                RAKETE {rocketAmmo}
+              </div>
+            )}
             <div className="rounded-xl border border-[#43ffcb]/20 bg-[#111735] px-4 py-3">
               <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#43ffcb]/70">Oružje</span>
               <span
@@ -1112,20 +1420,20 @@ function ArcadeGame() {
         {bossHealth > 0 && (
           <div className="mx-auto mb-4 w-full max-w-[480px] rounded-lg border border-[#ff405c]/30 bg-[#111735] px-4 py-3">
             <div className="mb-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.18em]">
-              <span className="text-[#ff8999]">Finalni boss</span>
-              <span className="text-[#ffe04b]">{bossHealth} / 90</span>
+              <span className="text-[#ff8999]">Boss {bossName}</span>
+              <span className="text-[#ffe04b]">{bossHealth} / {bossMaxHealth}</span>
             </div>
             <div
-              aria-label={`Boss zdravlje: ${bossHealth} od 90`}
+              aria-label={`Boss zdravlje: ${bossHealth} od ${bossMaxHealth}`}
               className="h-2 overflow-hidden bg-[#2b1735]"
               role="meter"
               aria-valuemin={0}
-              aria-valuemax={90}
+              aria-valuemax={bossMaxHealth}
               aria-valuenow={bossHealth}
             >
               <div
                 className="h-full bg-gradient-to-r from-[#ff405c] via-[#bd5cff] to-[#ffe04b] transition-[width]"
-                style={{ width: `${Math.max(0, Math.min(100, (bossHealth / 90) * 100))}%` }}
+                style={{ width: `${Math.max(0, Math.min(100, (bossHealth / bossMaxHealth) * 100))}%` }}
               />
             </div>
           </div>
