@@ -26,6 +26,7 @@ type Coin = { x: number; y: number; collected: boolean }
 type GameModel = {
   playerY: number
   velocityY: number
+  landing: number
   distance: number
   speed: number
   nextObstacle: number
@@ -39,6 +40,7 @@ function createGame(): GameModel {
   return {
     playerY: GROUND_Y - PLAYER_HEIGHT,
     velocityY: 0,
+    landing: 0,
     distance: 0,
     speed: 380,
     nextObstacle: 590,
@@ -117,17 +119,43 @@ function drawBackground(context: CanvasRenderingContext2D, distance: number) {
 function drawPlayer(
   context: CanvasRenderingContext2D,
   game: GameModel,
-  time: number,
 ) {
-  const running = game.playerY >= GROUND_Y - PLAYER_HEIGHT - 1
-  const stride = running ? Math.sin(time * 0.02) * 8 : 0
+  const grounded = game.playerY >= GROUND_Y - PLAYER_HEIGHT - 1
+  const airborne = !grounded
+  const phase = game.distance / 22
+  const leftStep = Math.sin(phase)
+  const rightStep = Math.sin(phase + Math.PI)
+  const leftLift = airborne ? 10 : Math.max(0, leftStep) * 8
+  const rightLift = airborne ? 7 : Math.max(0, rightStep) * 8
+  const leftArmSwing = airborne ? -7 : leftStep * 8
+  const rightArmSwing = airborne ? 7 : rightStep * 8
   const x = PLAYER_X
-  const y = game.playerY
+  const y = game.playerY + (grounded ? Math.abs(Math.sin(phase * 2)) * 1.2 : 0)
 
   context.fillStyle = 'rgba(28, 54, 91, 0.2)'
   context.beginPath()
-  context.ellipse(x + 35, GROUND_Y + 5, running ? 36 : 22, 6, 0, 0, Math.PI * 2)
+  context.ellipse(
+    x + 35,
+    GROUND_Y + 5,
+    grounded ? 36 : 22,
+    6,
+    0,
+    0,
+    Math.PI * 2,
+  )
   context.fill()
+
+  const riseStretch =
+    airborne && game.velocityY < 0
+      ? Math.min(-game.velocityY / JUMP_POWER, 1) * 0.08
+      : 0
+  context.save()
+  context.translate(x + 35, y + PLAYER_HEIGHT)
+  context.rotate(
+    airborne ? (game.velocityY < 0 ? -0.06 : 0.06) : Math.sin(phase) * 0.015,
+  )
+  context.scale(1 + game.landing * 0.08, 1 + riseStretch - game.landing * 0.16)
+  context.translate(-(x + 35), -(y + PLAYER_HEIGHT))
 
   context.fillStyle = '#f2a274'
   context.strokeStyle = '#f2a274'
@@ -135,17 +163,41 @@ function drawPlayer(
   context.lineWidth = 15
   context.beginPath()
   context.moveTo(x + 18, y + 32)
-  context.lineTo(x + 11 - stride * 0.45, y + 43)
-  context.lineTo(x + 18 - stride, y + 54)
+  context.lineTo(
+    x + 11 + leftArmSwing * 0.45,
+    airborne ? y + 24 : y + 43 + Math.cos(phase) * 3,
+  )
+  context.lineTo(
+    x + 18 + leftArmSwing,
+    airborne ? y + 16 : y + 54 + Math.sin(phase) * 3,
+  )
   context.moveTo(x + 52, y + 32)
-  context.lineTo(x + 59 + stride * 0.45, y + 43)
-  context.lineTo(x + 52 + stride, y + 54)
+  context.lineTo(
+    x + 59 + rightArmSwing * 0.45,
+    airborne ? y + 24 : y + 43 + Math.cos(phase + Math.PI) * 3,
+  )
+  context.lineTo(
+    x + 52 + rightArmSwing,
+    airborne ? y + 16 : y + 54 + Math.sin(phase + Math.PI) * 3,
+  )
   context.stroke()
 
   context.fillStyle = '#f2a274'
   context.beginPath()
-  context.arc(x + 11 - stride * 0.45, y + 42, 9, 0, Math.PI * 2)
-  context.arc(x + 59 + stride * 0.45, y + 42, 9, 0, Math.PI * 2)
+  context.arc(
+    x + 11 + leftArmSwing * 0.45,
+    airborne ? y + 24 : y + 42 + Math.cos(phase) * 3,
+    9,
+    0,
+    Math.PI * 2,
+  )
+  context.arc(
+    x + 59 + rightArmSwing * 0.45,
+    airborne ? y + 24 : y + 42 + Math.cos(phase + Math.PI) * 3,
+    9,
+    0,
+    Math.PI * 2,
+  )
   context.fill()
 
   context.fillStyle = '#e60012'
@@ -219,19 +271,28 @@ function drawPlayer(
   context.lineWidth = 8
   context.lineCap = 'round'
   context.beginPath()
-  context.moveTo(x + 28, y + 69)
-  context.lineTo(x + 26 - stride, y + 74)
-  context.moveTo(x + 44, y + 69)
-  context.lineTo(x + 46 + stride, y + 74)
+  const leftKneeX = x + 28 + (airborne ? -5 : leftStep * 7)
+  const rightKneeX = x + 44 + (airborne ? 5 : rightStep * 7)
+  const leftAnkleX = x + 27 + (airborne ? -9 : leftStep * 12)
+  const rightAnkleX = x + 45 + (airborne ? 9 : rightStep * 12)
+  const leftAnkleY = y + 75 - leftLift
+  const rightAnkleY = y + 75 - rightLift
+  context.moveTo(x + 28, y + 63)
+  context.lineTo(leftKneeX, y + 68 - leftLift * 0.35)
+  context.lineTo(leftAnkleX, leftAnkleY)
+  context.moveTo(x + 44, y + 63)
+  context.lineTo(rightKneeX, y + 68 - rightLift * 0.35)
+  context.lineTo(rightAnkleX, rightAnkleY)
   context.stroke()
   context.strokeStyle = '#e60012'
   context.lineWidth = 6
   context.beginPath()
-  context.moveTo(x + 22 - stride, y + 75)
-  context.lineTo(x + 32 - stride, y + 75)
-  context.moveTo(x + 43 + stride, y + 75)
-  context.lineTo(x + 53 + stride, y + 75)
+  context.moveTo(leftAnkleX - 5, leftAnkleY + 1)
+  context.lineTo(leftAnkleX + 5, leftAnkleY + 1)
+  context.moveTo(rightAnkleX - 5, rightAnkleY + 1)
+  context.lineTo(rightAnkleX + 5, rightAnkleY + 1)
   context.stroke()
+  context.restore()
 }
 
 function drawObstacle(context: CanvasRenderingContext2D, obstacle: Obstacle) {
@@ -321,7 +382,7 @@ function drawGame(
     context.fillRect(coin.x - 1, coin.y + bob - 5, 2, 10)
   })
   game.obstacles.forEach((obstacle) => drawObstacle(context, obstacle))
-  drawPlayer(context, game, time)
+  drawPlayer(context, game)
 }
 
 function RunnerGame() {
@@ -356,6 +417,7 @@ function RunnerGame() {
       gameRef.current.playerY >= GROUND_Y - PLAYER_HEIGHT - 1
     ) {
       gameRef.current.velocityY = -JUMP_POWER
+      gameRef.current.landing = 0
     }
   }, [startGame])
 
@@ -406,9 +468,13 @@ function RunnerGame() {
       if (statusRef.current === 'playing') {
         game.distance += game.speed * delta
         game.speed = Math.min(690, 380 + game.distance * 0.018)
+        game.landing *= Math.exp(-delta * 8)
         game.playerY += game.velocityY * delta
         game.velocityY += GRAVITY * delta
         if (game.playerY >= GROUND_Y - PLAYER_HEIGHT) {
+          if (game.velocityY > 0) {
+            game.landing = Math.min(1, game.velocityY / JUMP_POWER)
+          }
           game.playerY = GROUND_Y - PLAYER_HEIGHT
           game.velocityY = 0
         }
