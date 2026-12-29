@@ -18,17 +18,33 @@ const PLAYER_SPEED = 300
 const PLAYER_Y_MIN = 385
 const PLAYER_Y_MAX = 586
 
-type GameStatus = 'ready' | 'playing' | 'over'
+type GameStatus = 'ready' | 'playing' | 'over' | 'won'
 type Star = { x: number; y: number; speed: number; size: number; color: string }
 type Bullet = { x: number; y: number; speed: number; vx: number }
-type PowerUp = { x: number; y: number; speed: number; phase: number }
+type EnemyBullet = { x: number; y: number; vx: number; vy: number }
+type PowerUpKind = 'spread' | 'rapid' | 'shield' | 'repair'
+type PowerUp = {
+  x: number
+  y: number
+  speed: number
+  phase: number
+  kind: PowerUpKind
+}
+type EnemyKind = 'scout' | 'zigzag' | 'tank' | 'hunter'
 type Enemy = {
   x: number
   y: number
   speed: number
   hp: number
   phase: number
-  kind: 'scout' | 'heavy'
+  kind: EnemyKind
+}
+type Boss = {
+  x: number
+  y: number
+  hp: number
+  maxHp: number
+  shotTimer: number
 }
 type Particle = {
   x: number
@@ -47,13 +63,18 @@ type GameModel = {
   score: number
   lives: number
   weaponLevel: number
+  rapidTimer: number
+  shieldTimer: number
   elapsed: number
   spawnTimer: number
   powerUpTimer: number
   shotCooldown: number
   invulnerable: number
+  bossSpawned: boolean
+  boss: Boss | null
   stars: Star[]
   bullets: Bullet[]
+  enemyBullets: EnemyBullet[]
   powerUps: PowerUp[]
   enemies: Enemy[]
   particles: Particle[]
@@ -72,11 +93,15 @@ function createGame(): GameModel {
     score: 0,
     lives: 3,
     weaponLevel: 1,
+    rapidTimer: 0,
+    shieldTimer: 0,
     elapsed: 0,
     spawnTimer: 0.6,
     powerUpTimer: 2.5,
     shotCooldown: 0,
     invulnerable: 0,
+    bossSpawned: false,
+    boss: null,
     stars: Array.from({ length: 70 }, () => ({
       x: Math.random() * WIDTH,
       y: Math.random() * HEIGHT,
@@ -85,6 +110,7 @@ function createGame(): GameModel {
       color: starColors[Math.floor(Math.random() * starColors.length)],
     })),
     bullets: [],
+    enemyBullets: [],
     powerUps: [],
     enemies: [],
     particles: [],
@@ -137,6 +163,16 @@ function drawShip(context: CanvasRenderingContext2D, game: GameModel) {
   const y = Math.round(game.playerY)
   const flameHeight = Math.floor(game.elapsed * 24) % 2 === 0 ? 13 : 8
 
+  if (game.shieldTimer > 0) {
+    context.globalAlpha = 0.35 + (Math.sin(game.elapsed * 9) + 1) * 0.18
+    context.fillStyle = '#42dcff'
+    context.fillRect(x - 31, y + 2, 4, 38)
+    context.fillRect(x + 27, y + 2, 4, 38)
+    context.fillRect(x - 25, y - 5, 50, 3)
+    context.fillRect(x - 25, y + 44, 50, 3)
+    context.globalAlpha = 1
+  }
+
   context.fillStyle = '#ffb52e'
   context.fillRect(x - 9, y + 22, 6, flameHeight)
   context.fillRect(x + 3, y + 22, 6, flameHeight)
@@ -164,6 +200,11 @@ function drawShip(context: CanvasRenderingContext2D, game: GameModel) {
   context.fillStyle = '#7b8cff'
   context.fillRect(x - 21, y + 20, 6, 3)
   context.fillRect(x + 15, y + 20, 6, 3)
+  if (game.rapidTimer > 0) {
+    context.fillStyle = '#8affb3'
+    context.fillRect(x - 26, y + 13, 4, 4)
+    context.fillRect(x + 22, y + 13, 4, 4)
+  }
 
   const pods =
     game.weaponLevel === 3 ? [-36, -26, 26, 36] : game.weaponLevel === 2 ? [-29, 29] : []
@@ -185,24 +226,84 @@ function drawShip(context: CanvasRenderingContext2D, game: GameModel) {
 function drawEnemy(context: CanvasRenderingContext2D, enemy: Enemy) {
   const x = Math.round(enemy.x)
   const y = Math.round(enemy.y)
-  const isHeavy = enemy.kind === 'heavy'
-  const mainColor = isHeavy ? '#32d06f' : '#ff405c'
-  const darkColor = isHeavy ? '#118646' : '#ad173f'
-
-  context.fillStyle = darkColor
-  context.fillRect(x - 19, y - 1, 38, 9)
-  context.fillRect(x - 11, y - 10, 22, 16)
-  context.fillRect(x - 27, y + 6, 12, 7)
-  context.fillRect(x + 15, y + 6, 12, 7)
-  context.fillStyle = mainColor
-  context.fillRect(x - 12, y - 7, 24, 11)
-  context.fillRect(x - 23, y + 5, 13, 5)
-  context.fillRect(x + 10, y + 5, 13, 5)
-  context.fillStyle = '#ffe04b'
-  context.fillRect(x - 4, y - 4, 8, 5)
+  if (enemy.kind === 'tank') {
+    context.fillStyle = '#087542'
+    context.fillRect(x - 26, y - 5, 52, 18)
+    context.fillRect(x - 18, y - 14, 36, 20)
+    context.fillStyle = '#32d06f'
+    context.fillRect(x - 20, y - 9, 40, 12)
+    context.fillRect(x - 32, y + 4, 14, 8)
+    context.fillRect(x + 18, y + 4, 14, 8)
+    context.fillStyle = '#ffe04b'
+    context.fillRect(x - 6, y - 7, 12, 7)
+  } else if (enemy.kind === 'zigzag') {
+    context.fillStyle = '#742cc0'
+    context.fillRect(x - 10, y - 12, 20, 24)
+    context.fillRect(x - 23, y - 3, 13, 18)
+    context.fillRect(x + 10, y - 3, 13, 18)
+    context.fillRect(x - 31, y + 9, 12, 6)
+    context.fillRect(x + 19, y + 9, 12, 6)
+    context.fillStyle = '#bd5cff'
+    context.fillRect(x - 6, y - 8, 12, 15)
+    context.fillStyle = '#42dcff'
+    context.fillRect(x - 3, y - 4, 6, 5)
+  } else if (enemy.kind === 'hunter') {
+    context.fillStyle = '#a76905'
+    context.fillRect(x - 18, y - 7, 36, 18)
+    context.fillRect(x - 29, y + 2, 13, 8)
+    context.fillRect(x + 16, y + 2, 13, 8)
+    context.fillStyle = '#ffb52e'
+    context.fillRect(x - 12, y - 12, 24, 18)
+    context.fillRect(x - 24, y + 5, 12, 4)
+    context.fillRect(x + 12, y + 5, 12, 4)
+    context.fillStyle = '#ffffff'
+    context.fillRect(x - 3, y - 8, 6, 5)
+  } else {
+    context.fillStyle = '#ad173f'
+    context.fillRect(x - 19, y - 1, 38, 9)
+    context.fillRect(x - 11, y - 10, 22, 16)
+    context.fillRect(x - 27, y + 6, 12, 7)
+    context.fillRect(x + 15, y + 6, 12, 7)
+    context.fillStyle = '#ff405c'
+    context.fillRect(x - 12, y - 7, 24, 11)
+    context.fillRect(x - 23, y + 5, 13, 5)
+    context.fillRect(x + 10, y + 5, 13, 5)
+    context.fillStyle = '#ffe04b'
+    context.fillRect(x - 4, y - 4, 8, 5)
+  }
   context.fillStyle = '#ffab3d'
   context.fillRect(x - 5, y + 12, 4, 6)
   context.fillRect(x + 1, y + 12, 4, 6)
+}
+
+function drawBoss(context: CanvasRenderingContext2D, boss: Boss) {
+  const x = Math.round(boss.x)
+  const y = Math.round(boss.y)
+  const danger = boss.hp < boss.maxHp * 0.35
+  const bodyColor = danger ? '#ff405c' : '#743cff'
+
+  context.fillStyle = 'rgba(255, 40, 95, 0.18)'
+  context.fillRect(x - 82, y - 30, 164, 64)
+  context.fillStyle = '#24104e'
+  context.fillRect(x - 66, y - 22, 132, 45)
+  context.fillRect(x - 84, y - 4, 30, 25)
+  context.fillRect(x + 54, y - 4, 30, 25)
+  context.fillRect(x - 45, y - 32, 90, 15)
+  context.fillStyle = bodyColor
+  context.fillRect(x - 54, y - 18, 108, 30)
+  context.fillRect(x - 75, y, 34, 13)
+  context.fillRect(x + 41, y, 34, 13)
+  context.fillStyle = '#42dcff'
+  context.fillRect(x - 34, y - 10, 21, 8)
+  context.fillRect(x + 13, y - 10, 21, 8)
+  context.fillStyle = '#ffe04b'
+  context.fillRect(x - 12, y - 8, 24, 20)
+  context.fillStyle = '#ffffff'
+  context.fillRect(x - 5, y - 3, 10, 10)
+  context.fillStyle = '#ff9d31'
+  context.fillRect(x - 37, y + 17, 12, 9)
+  context.fillRect(x - 6, y + 18, 12, 11)
+  context.fillRect(x + 25, y + 17, 12, 9)
 }
 
 function drawPowerUp(
@@ -214,16 +315,49 @@ function drawPowerUp(
   const y = Math.round(powerUp.y + Math.sin(elapsed * 4 + powerUp.phase) * 3)
   const pulse = Math.floor((Math.sin(elapsed * 7 + powerUp.phase) + 1) * 2)
 
-  context.fillStyle = 'rgba(67, 255, 203, 0.2)'
-  context.fillRect(x - 12 - pulse, y - 12 - pulse, 24 + pulse * 2, 24 + pulse * 2)
-  context.fillStyle = '#126c70'
-  context.fillRect(x - 9, y - 9, 18, 18)
-  context.fillStyle = '#43ffcb'
-  context.fillRect(x - 6, y - 6, 12, 12)
-  context.fillStyle = '#ffffff'
-  context.fillRect(x - 4, y - 4, 5, 5)
-  context.fillStyle = '#103550'
-  context.fillRect(x + 1, y - 1, 4, 5)
+  if (powerUp.kind === 'spread') {
+    context.fillStyle = 'rgba(67, 255, 203, 0.2)'
+    context.fillRect(x - 12 - pulse, y - 12 - pulse, 24 + pulse * 2, 24 + pulse * 2)
+    context.fillStyle = '#126c70'
+    context.fillRect(x - 9, y - 9, 18, 18)
+    context.fillStyle = '#43ffcb'
+    context.fillRect(x - 6, y - 6, 12, 12)
+    context.fillStyle = '#ffffff'
+    context.fillRect(x - 4, y - 4, 5, 5)
+    context.fillStyle = '#103550'
+    context.fillRect(x + 1, y - 1, 4, 5)
+  } else if (powerUp.kind === 'rapid') {
+    context.fillStyle = 'rgba(255, 224, 75, 0.22)'
+    context.fillRect(x - 12 - pulse, y - 12 - pulse, 24 + pulse * 2, 24 + pulse * 2)
+    context.fillStyle = '#a76905'
+    context.fillRect(x - 9, y - 10, 18, 20)
+    context.fillStyle = '#ffe04b'
+    context.fillRect(x - 3, y - 8, 7, 7)
+    context.fillRect(x - 7, y - 2, 8, 5)
+    context.fillRect(x - 1, y + 2, 7, 7)
+  } else if (powerUp.kind === 'shield') {
+    context.fillStyle = 'rgba(66, 220, 255, 0.2)'
+    context.fillRect(x - 12 - pulse, y - 12 - pulse, 24 + pulse * 2, 24 + pulse * 2)
+    context.fillStyle = '#154eaa'
+    context.fillRect(x - 7, y - 11, 14, 4)
+    context.fillRect(x - 11, y - 7, 22, 14)
+    context.fillRect(x - 7, y + 7, 14, 5)
+    context.fillStyle = '#42dcff'
+    context.fillRect(x - 5, y - 6, 10, 11)
+    context.fillStyle = '#ffffff'
+    context.fillRect(x - 2, y - 4, 4, 5)
+  } else {
+    context.fillStyle = 'rgba(255, 64, 92, 0.22)'
+    context.fillRect(x - 12 - pulse, y - 12 - pulse, 24 + pulse * 2, 24 + pulse * 2)
+    context.fillStyle = '#ad173f'
+    context.fillRect(x - 9, y - 8, 18, 16)
+    context.fillStyle = '#ff405c'
+    context.fillRect(x - 8, y - 7, 7, 8)
+    context.fillRect(x + 1, y - 7, 7, 8)
+    context.fillRect(x - 6, y, 12, 6)
+    context.fillStyle = '#ffffff'
+    context.fillRect(x - 2, y - 4, 3, 3)
+  }
 }
 
 function drawGame(context: CanvasRenderingContext2D, game: GameModel) {
@@ -238,7 +372,17 @@ function drawGame(context: CanvasRenderingContext2D, game: GameModel) {
     context.fillRect(bullet.x - 1, bullet.y - 9, 2, 8)
   })
 
+  game.enemyBullets.forEach((bullet) => {
+    context.fillStyle = 'rgba(255, 64, 92, 0.3)'
+    context.fillRect(bullet.x - 7, bullet.y - 7, 14, 14)
+    context.fillStyle = '#ff405c'
+    context.fillRect(bullet.x - 3, bullet.y - 3, 6, 8)
+    context.fillStyle = '#ffe04b'
+    context.fillRect(bullet.x - 1, bullet.y - 1, 2, 3)
+  })
+
   game.enemies.forEach((enemy) => drawEnemy(context, enemy))
+  if (game.boss) drawBoss(context, game.boss)
   game.powerUps.forEach((powerUp) =>
     drawPowerUp(context, powerUp, game.elapsed),
   )
@@ -277,6 +421,9 @@ function ArcadeGame() {
   const [score, setScore] = useState(0)
   const [lives, setLives] = useState(3)
   const [weaponLevel, setWeaponLevel] = useState(1)
+  const [rapidSeconds, setRapidSeconds] = useState(0)
+  const [shieldSeconds, setShieldSeconds] = useState(0)
+  const [bossHealth, setBossHealth] = useState(-1)
   const [best, setBest] = useState(() => {
     const saved = Number(localStorage.getItem('nova-84-best') ?? 0)
     return Number.isFinite(saved) ? saved : 0
@@ -288,6 +435,9 @@ function ArcadeGame() {
     setScore(0)
     setLives(3)
     setWeaponLevel(1)
+    setRapidSeconds(0)
+    setShieldSeconds(0)
+    setBossHealth(-1)
     setStatus('playing')
   }, [])
 
