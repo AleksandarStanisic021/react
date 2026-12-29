@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 
 const WIDTH = 960
 const HEIGHT = 540
+const PIXEL_SCALE = 4
 const GROUND_Y = 438
 const PLAYER_X = 112
 const PLAYER_WIDTH = 90
@@ -420,6 +421,18 @@ function RunnerGame() {
       throw new Error('Runner canvas could not be initialized.')
     }
 
+    const pixelCanvas = document.createElement('canvas')
+    pixelCanvas.width = WIDTH / PIXEL_SCALE
+    pixelCanvas.height = HEIGHT / PIXEL_SCALE
+    const pixelContext = pixelCanvas.getContext('2d')
+    if (!pixelContext) {
+      throw new Error('Runner pixel-art canvas could not be initialized.')
+    }
+    pixelContext.scale(
+      pixelCanvas.width / WIDTH,
+      pixelCanvas.height / HEIGHT,
+    )
+
     let frameId = 0
     let previousTime = 0
     let scoreTick = 0
@@ -543,7 +556,11 @@ function RunnerGame() {
         }
       }
 
-      drawGame(context, game, time)
+      drawGame(pixelContext, game, time)
+      context.save()
+      context.imageSmoothingEnabled = false
+      context.drawImage(pixelCanvas, 0, 0, WIDTH, HEIGHT)
+      context.restore()
       frameId = window.requestAnimationFrame(animate)
     }
 
@@ -631,6 +648,7 @@ function RunnerGame() {
             ref={canvasRef}
             aria-label="Wild Dash trkačka igra"
             className="block size-full touch-none"
+            style={{ imageRendering: 'pixelated' }}
           />
           {status !== 'playing' && (
             <div className="absolute inset-0 flex items-center justify-center bg-[#fff8df]/65 p-5 backdrop-blur-[8px]">
