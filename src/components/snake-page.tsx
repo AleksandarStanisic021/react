@@ -617,17 +617,13 @@ function SnakePage() {
 
   return (
     <main
-      className="min-h-screen px-5 py-6 text-white sm:px-8 sm:py-10"
-      style={{
-        background:
-          'radial-gradient(ellipse at 12% 0%, rgba(34, 197, 94, 0.1), transparent 36%), radial-gradient(ellipse at 88% 8%, rgba(239, 68, 68, 0.1), transparent 34%), #080f1b',
-      }}
+      className="game-page min-h-screen px-5 py-6 text-foreground sm:px-8 sm:py-10"
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col">
         <header className="mb-8 flex items-center justify-between">
           <a
             href="/"
-            className="inline-flex items-center gap-2 rounded-lg text-sm font-medium text-slate-300 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="inline-flex items-center gap-2 rounded-lg text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Home aria-hidden="true" className="size-4" />
             Početna
@@ -636,7 +632,7 @@ function SnakePage() {
             <a
               href="/adventure"
               aria-label="Otvori 3D avanturu"
-              className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-slate-300 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Compass aria-hidden="true" className="size-4" />
               <span className="hidden sm:inline">Čuvar relikvija</span>
@@ -644,7 +640,7 @@ function SnakePage() {
             <a
               href="/arkanoid"
               aria-label="Otvori Arkanoid"
-              className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-slate-300 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <CircleDot aria-hidden="true" className="size-4" />
               <span className="hidden sm:inline">Arkanoid</span>
@@ -668,9 +664,9 @@ function SnakePage() {
           </div>
           <div
             aria-live="polite"
-            className="min-w-28 rounded-2xl border border-amber-200/15 bg-white/5 px-5 py-3 text-right"
+            className="min-w-28 rounded-2xl border border-border bg-card px-5 py-3 text-right shadow-sm"
           >
-            <span className="block text-xs font-medium uppercase tracking-wider text-slate-400">
+            <span className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">
               Rezultat
             </span>
             <span className="text-2xl font-semibold tabular-nums">{score}</span>

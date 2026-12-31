@@ -1,7 +1,7 @@
-# starter.ui
+# NOVA Play
 
-Početni projekat za izradu modernih interfejsa pomoću Reacta, TypeScripta,
-Tailwind CSS-a i shadcn/ui komponenti.
+Kolekcija malih web igara izgrađena pomoću Reacta, TypeScripta, Tailwind CSS-a
+i shadcn/ui komponenti.
 
 ## Pokretanje
 

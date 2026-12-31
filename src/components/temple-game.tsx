@@ -421,12 +421,12 @@ function TempleGame() {
         : 'Izgubio si sve živote. Pokušaj ponovo i pazi na crvene zamke.'
 
   return (
-    <main className="min-h-screen bg-[#100e0b] px-5 py-6 text-amber-50 sm:px-8 sm:py-10">
+    <main className="game-page min-h-screen px-5 py-6 text-foreground sm:px-8 sm:py-10">
       <div className="mx-auto flex w-full max-w-5xl flex-col">
         <header className="mb-8 flex items-center justify-between">
           <a
             href="/"
-            className="inline-flex items-center gap-2 rounded-lg text-sm font-medium text-amber-100/70 transition-colors hover:text-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+            className="inline-flex items-center gap-2 rounded-lg text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Home aria-hidden="true" className="size-4" />
             Početna
@@ -435,7 +435,7 @@ function TempleGame() {
             <a
               href="/snake"
               aria-label="Otvori Snake 3D"
-              className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-amber-100/70 transition-colors hover:text-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Gamepad2 aria-hidden="true" className="size-4" />
               <span className="hidden sm:inline">Snake 3D</span>
@@ -443,7 +443,7 @@ function TempleGame() {
             <a
               href="/arkanoid"
               aria-label="Otvori Arkanoid"
-              className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-amber-100/70 transition-colors hover:text-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <CircleDot aria-hidden="true" className="size-4" />
               <span className="hidden sm:inline">Arkanoid</span>

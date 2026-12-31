@@ -1374,26 +1374,26 @@ function ArcadeGame() {
       : 'Misija završena'
 
   return (
-    <main className="min-h-screen bg-[#07091a] px-4 py-5 text-[#eff5ff] sm:px-8 sm:py-8">
+    <main className="game-page min-h-screen px-4 py-5 text-foreground sm:px-8 sm:py-8">
       <div className="mx-auto flex w-full max-w-5xl flex-col">
         <header className="mb-6 flex items-center justify-between">
           <a
             href="/"
-            className="inline-flex items-center gap-2 rounded-lg text-sm font-medium text-[#aebbdc] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+            className="inline-flex items-center gap-2 rounded-lg text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Home aria-hidden="true" className="size-4" />
             Početna
           </a>
           <nav aria-label="Ostale igre" className="flex items-center gap-1 sm:gap-3">
-            <a href="/snake" className="rounded-lg px-2 py-2 text-sm text-[#aebbdc] hover:text-white">
+            <a href="/snake" className="rounded-lg px-2 py-2 text-sm text-muted-foreground hover:text-foreground">
               <Gamepad2 aria-hidden="true" className="inline size-4 sm:mr-2" />
               <span className="hidden sm:inline">Snake 3D</span>
             </a>
-            <a href="/adventure" className="rounded-lg px-2 py-2 text-sm text-[#aebbdc] hover:text-white">
+            <a href="/adventure" className="rounded-lg px-2 py-2 text-sm text-muted-foreground hover:text-foreground">
               <Compass aria-hidden="true" className="inline size-4 sm:mr-2" />
               <span className="hidden sm:inline">Avantura</span>
             </a>
-            <a href="/arkanoid" className="rounded-lg px-2 py-2 text-sm text-[#aebbdc] hover:text-white">
+            <a href="/arkanoid" className="rounded-lg px-2 py-2 text-sm text-muted-foreground hover:text-foreground">
               <CircleDot aria-hidden="true" className="inline size-4 sm:mr-2" />
               <span className="hidden sm:inline">Arkanoid</span>
             </a>
