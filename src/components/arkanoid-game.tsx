@@ -448,12 +448,12 @@ function ArkanoidGame() {
 
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
+            <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
               <CircleDot aria-hidden="true" className="size-4" />
               Arkadna klasika
             </p>
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-              Arkanoid <span className="text-cyan-300">DX</span>
+              Arkanoid <span className="text-primary">DX</span>
             </h1>
           </div>
           <div className="flex gap-3">
@@ -478,7 +478,7 @@ function ArkanoidGame() {
           </div>
         </div>
 
-        <div className="relative mx-auto aspect-[4/3] w-full max-w-[800px] overflow-hidden rounded-3xl border border-cyan-200/20 bg-[#0b1220] shadow-2xl shadow-cyan-950/30">
+        <div className="relative mx-auto aspect-[4/3] w-full max-w-[800px] overflow-hidden rounded-3xl border border-border bg-[#0b1220] shadow-xl shadow-black/10">
           <canvas
             ref={canvasRef}
             aria-label="Arkanoid tabla"
@@ -516,19 +516,19 @@ function ArkanoidGame() {
           )}
         </div>
 
-        <footer className="mx-auto mt-5 flex w-full max-w-[800px] flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.035] p-4">
+        <footer className="mx-auto mt-5 flex w-full max-w-[800px] flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div>
             <h2 className="text-sm font-semibold">Kako se igra?</h2>
-            <p className="mt-1 text-xs leading-5 text-slate-400">
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
               Tastatura: strelice ili A / D. Miš ili dodir: klikni i prevlači
               po tabli.
             </p>
           </div>
           <div className="flex items-center gap-2" aria-hidden="true">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-white/10 text-slate-200">
+            <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground">
               <ArrowLeft className="size-4" />
             </span>
-            <span className="flex size-9 items-center justify-center rounded-lg bg-white/10 text-slate-200">
+            <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground">
               <ArrowRight className="size-4" />
             </span>
           </div>

@@ -645,7 +645,7 @@ function SnakePage() {
               <CircleDot aria-hidden="true" className="size-4" />
               <span className="hidden sm:inline">Arkanoid</span>
             </a>
-            <span className="hidden items-center gap-2 rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1.5 text-xs font-medium text-amber-200 sm:inline-flex">
+            <span className="hidden items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm sm:inline-flex">
               <Snowflake aria-hidden="true" className="size-4" />
               PRAZNIČNA EDICIJA · 2027
             </span>
@@ -654,12 +654,12 @@ function SnakePage() {
 
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
+            <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
               <Sparkles aria-hidden="true" className="size-4" />
               Novogodišnje izdanje
             </p>
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-              Snake <span className="text-emerald-300">3D</span>
+              Snake <span className="text-primary">3D</span>
             </h1>
           </div>
           <div
@@ -673,7 +673,7 @@ function SnakePage() {
           </div>
         </div>
 
-        <div className="relative mx-auto aspect-square w-full max-w-[620px] overflow-hidden rounded-3xl border border-emerald-300/20 bg-[#08111f] shadow-2xl shadow-emerald-950/40">
+        <div className="relative mx-auto aspect-square w-full max-w-[620px] overflow-hidden rounded-3xl border border-border bg-[#08111f] shadow-xl shadow-black/10">
           <Canvas
             camera={{ position: [0, 18, 15], fov: 38 }}
             dpr={[1, 1.5]}
@@ -695,7 +695,7 @@ function SnakePage() {
               }`}
             >
               <div className="flex max-w-sm flex-col items-center text-center">
-                <span className="mb-4 flex size-14 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/10 text-emerald-300">
+                <span className="mb-4 flex size-14 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary">
                   {game.status === 'ready' ? (
                     <Play aria-hidden="true" className="size-6" />
                   ) : (
@@ -709,7 +709,7 @@ function SnakePage() {
                 <Button
                   type="button"
                   onClick={startGame}
-                  className="mt-6 bg-emerald-400 text-slate-950 hover:bg-emerald-300"
+                  className="mt-6 bg-primary text-primary-foreground hover:bg-primary/90"
                 >
                   {game.status === 'ready' ? 'Započni igru' : 'Igraj ponovo'}
                   {game.status === 'ready' ? (
@@ -723,7 +723,7 @@ function SnakePage() {
           )}
         </div>
 
-        <footer className="mx-auto mt-6 flex w-full max-w-[620px] flex-wrap items-center justify-between gap-5">
+        <footer className="mx-auto mt-6 flex w-full max-w-[620px] flex-wrap items-center justify-between gap-5 rounded-2xl border border-border bg-card p-4 shadow-sm">
           <p className="text-sm text-slate-400">
             Koristi <span className="text-slate-200">strelice</span> ili{' '}
             <span className="text-slate-200">W A S D</span> za kretanje
@@ -737,7 +737,7 @@ function SnakePage() {
               aria-label="Gore"
               onClick={() => changeDirection(directions.ArrowUp)}
               disabled={game.status !== 'playing'}
-              className="size-9 bg-white/10 text-white hover:bg-white/20"
+              className="size-9 border border-border bg-background text-foreground hover:bg-accent"
             >
               <ArrowUp aria-hidden="true" className="size-4" />
             </Button>
@@ -749,7 +749,7 @@ function SnakePage() {
               aria-label="Levo"
               onClick={() => changeDirection(directions.ArrowLeft)}
               disabled={game.status !== 'playing'}
-              className="size-9 bg-white/10 text-white hover:bg-white/20"
+              className="size-9 border border-border bg-background text-foreground hover:bg-accent"
             >
               <ArrowLeft aria-hidden="true" className="size-4" />
             </Button>
@@ -760,7 +760,7 @@ function SnakePage() {
               aria-label="Dole"
               onClick={() => changeDirection(directions.ArrowDown)}
               disabled={game.status !== 'playing'}
-              className="size-9 bg-white/10 text-white hover:bg-white/20"
+              className="size-9 border border-border bg-background text-foreground hover:bg-accent"
             >
               <ArrowDown aria-hidden="true" className="size-4" />
             </Button>
@@ -771,7 +771,7 @@ function SnakePage() {
               aria-label="Desno"
               onClick={() => changeDirection(directions.ArrowRight)}
               disabled={game.status !== 'playing'}
-              className="size-9 bg-white/10 text-white hover:bg-white/20"
+              className="size-9 border border-border bg-background text-foreground hover:bg-accent"
             >
               <ArrowRight aria-hidden="true" className="size-4" />
             </Button>

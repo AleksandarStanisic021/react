@@ -448,7 +448,7 @@ function TempleGame() {
               <CircleDot aria-hidden="true" className="size-4" />
               <span className="hidden sm:inline">Arkanoid</span>
             </a>
-            <span className="hidden items-center gap-2 rounded-full border border-amber-300/20 bg-amber-300/10 px-3 py-1.5 text-xs font-medium text-amber-200 sm:inline-flex">
+            <span className="hidden items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm sm:inline-flex">
               <Compass aria-hidden="true" className="size-4" />
               HRAMSKA EKSPEDICIJA
             </span>
@@ -457,19 +457,19 @@ function TempleGame() {
 
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
               3D avantura
             </p>
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-              Čuvar <span className="text-amber-300">relikvija</span>
+              Čuvar <span className="text-primary">relikvija</span>
             </h1>
           </div>
           <div className="flex gap-3">
             <div
               aria-live="polite"
-              className="min-w-28 rounded-2xl border border-cyan-200/20 bg-cyan-300/5 px-4 py-3"
+              className="min-w-28 rounded-2xl border border-border bg-card px-4 py-3 shadow-sm"
             >
-              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-cyan-100/60">
+              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Relikvije
               </span>
               <span className="flex items-center gap-2 text-lg font-semibold tabular-nums">
@@ -479,9 +479,9 @@ function TempleGame() {
             </div>
             <div
               aria-label={`${game.lives} preostala života`}
-              className="rounded-2xl border border-rose-200/15 bg-rose-300/5 px-4 py-3"
+              className="rounded-2xl border border-border bg-card px-4 py-3 shadow-sm"
             >
-              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-rose-100/60">
+              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Životi
               </span>
               <span className="flex items-center gap-1">
@@ -499,18 +499,18 @@ function TempleGame() {
 
         <section
           aria-label="Cilj igre"
-          className="mx-auto mb-4 w-full max-w-[620px] rounded-2xl border border-amber-200/15 bg-amber-300/[0.06] p-4 sm:p-5"
+          className="mx-auto mb-4 w-full max-w-[620px] rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300/70">
+              <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
                 Tvoj sledeći cilj
               </p>
-              <p aria-live="polite" className="text-sm font-medium leading-6 text-amber-50 sm:text-base">
+              <p aria-live="polite" className="text-sm font-medium leading-6 text-foreground sm:text-base">
                 {objective}
               </p>
             </div>
-            <span className="shrink-0 rounded-full border border-amber-200/15 bg-black/20 px-2.5 py-1 text-xs font-semibold text-amber-100/70">
+            <span className="shrink-0 rounded-full border border-border bg-background px-2.5 py-1 text-xs font-semibold text-muted-foreground">
               {collected === RELICS.length ? '2. korak' : '1. korak'}
             </span>
           </div>
@@ -520,14 +520,14 @@ function TempleGame() {
             aria-valuemin={0}
             aria-valuemax={RELICS.length}
             aria-valuenow={collected}
-            className="mt-3 h-1.5 overflow-hidden rounded-full bg-black/30"
+            className="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary"
           >
             <div
-              className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-300 transition-[width] duration-300"
+              className="h-full rounded-full bg-primary transition-[width] duration-300"
               style={{ width: `${(collected / RELICS.length) * 100}%` }}
             />
           </div>
-          <div className="mt-2 flex justify-between text-[11px] font-medium text-amber-50/50">
+          <div className="mt-2 flex justify-between text-[11px] font-medium text-muted-foreground">
             <span className={collected === RELICS.length ? 'text-emerald-300' : ''}>
               1. Sakupi 3 kristala
             </span>
@@ -583,39 +583,39 @@ function TempleGame() {
           aria-label="Legenda"
           className="mx-auto mt-5 w-full max-w-[620px]"
         >
-          <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-amber-100/50">
+          <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
             Šta vidiš na tabli
           </h2>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <div className="rounded-xl border border-amber-100/10 bg-white/[0.035] p-3">
+            <div className="rounded-xl border border-border bg-card p-3 shadow-sm">
               <Compass aria-hidden="true" className="mb-2 size-4 text-amber-300" />
               <p className="text-xs font-semibold">Istraživač</p>
-              <p className="mt-1 text-[11px] leading-4 text-amber-50/50">To si ti — pomeraj ga po hramu.</p>
+              <p className="mt-1 text-[11px] leading-4 text-muted-foreground">To si ti — pomeraj ga po hramu.</p>
             </div>
-            <div className="rounded-xl border border-cyan-200/15 bg-cyan-300/[0.04] p-3">
+            <div className="rounded-xl border border-border bg-card p-3 shadow-sm">
               <Gem aria-hidden="true" className="mb-2 size-4 text-cyan-300" />
               <p className="text-xs font-semibold">Kristal</p>
-              <p className="mt-1 text-[11px] leading-4 text-amber-50/50">Pokupi sva 3 pre izlaza.</p>
+              <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Pokupi sva 3 pre izlaza.</p>
             </div>
-            <div className="rounded-xl border border-rose-200/15 bg-rose-300/[0.04] p-3">
+            <div className="rounded-xl border border-border bg-card p-3 shadow-sm">
               <TriangleAlert aria-hidden="true" className="mb-2 size-4 text-rose-400" />
               <p className="text-xs font-semibold">Zamka</p>
-              <p className="mt-1 text-[11px] leading-4 text-amber-50/50">Crvene bodlje oduzimaju život.</p>
+              <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Crvene bodlje oduzimaju život.</p>
             </div>
-            <div className="rounded-xl border border-violet-200/15 bg-violet-300/[0.04] p-3">
+            <div className="rounded-xl border border-border bg-card p-3 shadow-sm">
               <DoorOpen aria-hidden="true" className="mb-2 size-4 text-violet-300" />
               <p className="text-xs font-semibold">Portal</p>
-              <p className="mt-1 text-[11px] leading-4 text-amber-50/50">Ljubičasti izlaz — cilj igre.</p>
+              <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Ljubičasti izlaz — cilj igre.</p>
             </div>
           </div>
         </section>
 
-        <footer className="mx-auto mt-4 flex w-full max-w-[620px] flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.035] p-4">
+        <footer className="mx-auto mt-4 flex w-full max-w-[620px] flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div>
             <h2 className="text-sm font-semibold">Kako se krećeš?</h2>
-            <p className="mt-1 text-xs leading-5 text-amber-50/55">
-              Tastatura: <span className="text-amber-50">strelice</span> ili{' '}
-              <span className="text-amber-50">W A S D</span>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+              Tastatura: <span className="text-foreground">strelice</span> ili{' '}
+              <span className="text-foreground">W A S D</span>
               <br />
               Telefon: dodirni strelice
             </p>
@@ -629,7 +629,7 @@ function TempleGame() {
               aria-label="Gore"
               onClick={() => move(DIRECTIONS.ArrowUp)}
               disabled={game.status !== 'playing'}
-              className="size-9 bg-white/10 text-white hover:bg-white/20"
+              className="size-9 border border-border bg-background text-foreground hover:bg-accent"
             >
               <ArrowUp aria-hidden="true" className="size-4" />
             </Button>
@@ -641,7 +641,7 @@ function TempleGame() {
               aria-label="Levo"
               onClick={() => move(DIRECTIONS.ArrowLeft)}
               disabled={game.status !== 'playing'}
-              className="size-9 bg-white/10 text-white hover:bg-white/20"
+              className="size-9 border border-border bg-background text-foreground hover:bg-accent"
             >
               <ArrowLeft aria-hidden="true" className="size-4" />
             </Button>
@@ -652,7 +652,7 @@ function TempleGame() {
               aria-label="Dole"
               onClick={() => move(DIRECTIONS.ArrowDown)}
               disabled={game.status !== 'playing'}
-              className="size-9 bg-white/10 text-white hover:bg-white/20"
+              className="size-9 border border-border bg-background text-foreground hover:bg-accent"
             >
               <ArrowDown aria-hidden="true" className="size-4" />
             </Button>
@@ -663,7 +663,7 @@ function TempleGame() {
               aria-label="Desno"
               onClick={() => move(DIRECTIONS.ArrowRight)}
               disabled={game.status !== 'playing'}
-              className="size-9 bg-white/10 text-white hover:bg-white/20"
+              className="size-9 border border-border bg-background text-foreground hover:bg-accent"
             >
               <ArrowRight aria-hidden="true" className="size-4" />
             </Button>

@@ -1402,12 +1402,12 @@ function ArcadeGame() {
 
         <section className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-cyan-300">
+            <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-primary">
               Arcade shooter <span className="size-1 rounded-full bg-[#ff405c]" />
               Pixel mission // 1984
             </p>
-            <h1 className="text-4xl font-black tracking-[0.08em] sm:text-5xl">
-              NOVA<span className="text-[#ff405c]">-84</span>
+            <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
+              NOVA<span className="text-primary">-84</span>
             </h1>
           </div>
           <div className="flex max-w-full flex-wrap justify-end gap-2 sm:gap-3">
@@ -1417,22 +1417,22 @@ function ArcadeGame() {
               aria-label={soundEnabled ? 'Isključi zvuk' : 'Uključi zvuk'}
               aria-pressed={soundEnabled}
               onClick={toggleSound}
-              className="size-12 shrink-0 border-cyan-300/20 bg-[#111735] p-0 text-cyan-100 hover:bg-cyan-300/10 hover:text-white"
+              className="size-12 shrink-0 border-border bg-card p-0 text-foreground hover:bg-accent"
             >
               {soundEnabled
                 ? <Volume2 aria-hidden="true" className="size-5" />
                 : <VolumeX aria-hidden="true" className="size-5" />}
             </Button>
-            <div className="rounded-xl border border-cyan-300/20 bg-[#111735] px-4 py-3">
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-200/65">Nivo</span>
-              <span className="text-2xl font-bold tabular-nums text-cyan-100">{level}</span>
+            <div className="rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Nivo</span>
+              <span className="text-2xl font-semibold tabular-nums text-foreground">{level}</span>
             </div>
-            <div className="min-w-24 rounded-xl border border-cyan-300/20 bg-[#111735] px-4 py-3 shadow-[0_0_24px_rgba(27,198,255,0.08)] sm:min-w-28 sm:px-5">
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-200/65">Rezultat</span>
-              <span aria-live="polite" className="text-2xl font-bold tabular-nums text-[#fff1a8]">{score.toString().padStart(5, '0')}</span>
+            <div className="min-w-24 rounded-xl border border-border bg-card px-4 py-3 shadow-sm sm:min-w-28 sm:px-5">
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Rezultat</span>
+              <span aria-live="polite" className="text-2xl font-semibold tabular-nums text-foreground">{score.toString().padStart(5, '0')}</span>
             </div>
-            <div className="rounded-xl border border-[#ff405c]/25 bg-[#111735] px-4 py-3">
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#ff8999]">Životi</span>
+            <div className="rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Životi</span>
               <span aria-label={`${lives} preostala života`} className="flex items-center gap-1 pt-1">
                 {Array.from({ length: lives }, (_, index) => (
                   <Heart key={index} aria-hidden="true" className="size-4 fill-[#ff405c] text-[#ff405c]" />
@@ -1445,19 +1445,19 @@ function ArcadeGame() {
               onClick={triggerBomb}
               disabled={bombs === 0 || status !== 'playing'}
               aria-label={`Iskoristi bombu, preostalo: ${bombs}`}
-              className="h-auto min-h-12 border-[#ff5c30]/30 bg-[#111735] px-3 py-2 text-[#ff9d75] hover:bg-[#ff5c30]/10 hover:text-white"
+              className="h-auto min-h-12 border-border bg-card px-3 py-2 text-foreground hover:bg-accent"
             >
               <Bomb aria-hidden="true" className="size-4" />
               <span className="text-xs font-bold">BOMBA {bombs}</span>
             </Button>
             {rocketAmmo > 0 && (
-              <div className="flex items-center gap-2 rounded-xl border border-cyan-300/25 bg-[#111735] px-3 py-3 text-xs font-bold text-cyan-200">
+              <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-3 text-xs font-semibold text-foreground shadow-sm">
                 <Rocket aria-hidden="true" className="size-4" />
                 RAKETE {rocketAmmo}
               </div>
             )}
-            <div className="rounded-xl border border-[#43ffcb]/20 bg-[#111735] px-4 py-3">
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#43ffcb]/70">Oružje</span>
+            <div className="rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Oružje</span>
               <span
                 aria-label={`Nivo oružja ${weaponLevel} od 3`}
                 className="flex items-center gap-1.5 pt-2"
@@ -1475,7 +1475,7 @@ function ArcadeGame() {
               </span>
             </div>
             {(rapidSeconds > 0 || shieldSeconds > 0 || laserSeconds > 0) && (
-              <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#111735] px-3 py-3 text-[10px] font-bold uppercase tracking-wider">
+              <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-3 text-[10px] font-semibold uppercase tracking-wider shadow-sm">
                 {rapidSeconds > 0 && (
                   <span className="text-[#ffe04b]">BRZO {rapidSeconds}s</span>
                 )}
@@ -1487,9 +1487,9 @@ function ArcadeGame() {
                 )}
               </div>
             )}
-            <div className="hidden min-w-24 rounded-xl border border-[#ffe04b]/20 bg-[#111735] px-4 py-3 sm:block sm:px-5">
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#ffe04b]/65">Rekord</span>
-              <span className="text-2xl font-bold tabular-nums text-[#ffe04b]">{best.toString().padStart(5, '0')}</span>
+            <div className="hidden min-w-24 rounded-xl border border-border bg-card px-4 py-3 shadow-sm sm:block sm:px-5">
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Rekord</span>
+              <span className="text-2xl font-semibold tabular-nums text-foreground">{best.toString().padStart(5, '0')}</span>
             </div>
           </div>
         </section>
@@ -1564,10 +1564,10 @@ function ArcadeGame() {
           )}
         </div>
 
-        <footer className="mx-auto mt-5 flex w-full max-w-3xl flex-wrap items-center justify-between gap-4 rounded-xl border border-cyan-300/15 bg-[#111735] p-4">
+        <footer className="mx-auto mt-5 flex w-full max-w-3xl flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div>
-            <h2 className="text-sm font-bold tracking-wide text-cyan-100">KONTROLE</h2>
-            <p className="mt-1 text-xs leading-5 text-[#aebbdc]">
+            <h2 className="text-sm font-semibold tracking-wide text-foreground">KONTROLE</h2>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
               Strelice / WASD za kretanje, Space za pucanje i automatsko lansiranje tracking raketa. X ili dugme BOMBA čisti neprijatelje. Na telefonu prevlači brod.
             </p>
             <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-wide">
