@@ -46,8 +46,7 @@
   --input: #d2d2d7;
   --ring: #0071e3;
   --radius: 1rem;
-  --font-family-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display",
-    "SF Pro Text", "Segoe UI", sans-serif;
+  --font-family-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 :root.dark {
@@ -85,9 +84,26 @@ body {
   min-width: 320px;
   min-height: 100vh;
   font-family: var(--font-family-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
   background-color: var(--background);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 .hero-scene-canvas {
@@ -194,6 +210,10 @@ body {
 .game-page {
   background: var(--background);
   color: var(--foreground);
+}
+
+:where(a, button, [role='button']) {
+  -webkit-tap-highlight-color: transparent;
 }
 
 @keyframes rise-in {

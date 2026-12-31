@@ -24,16 +24,24 @@ const TempleGame = lazy(() => import('@/components/temple-game'))
 const ArkanoidGame = lazy(() => import('@/components/arkanoid-game'))
 const ArcadeGame = lazy(() => import('@/components/arcade-game'))
 
+function getCurrentPath() {
+  return window.location.pathname.replace(/\/+$/, '') || '/'
+}
+
+function isStorageAccessError(error: unknown) {
+  return (
+    error instanceof DOMException &&
+    ['SecurityError', 'QuotaExceededError'].includes(error.name)
+  )
+}
+
 function App() {
   const [isDark, setIsDark] = useState(() =>
     document.documentElement.classList.contains('dark'),
   )
   const pointer = useRef<PointerPosition>({ x: 0, y: 0 })
   const scrollProgress = useRef(0)
-
-  const scrollToStack = () => {
-    document.getElementById('stack')?.scrollIntoView({ behavior: 'smooth' })
-  }
+  const currentPath = getCurrentPath()
 
   useEffect(() => {
     const updateScrollProgress = () => {
@@ -56,11 +64,20 @@ function App() {
     const nextIsDark = !isDark
     document.documentElement.classList.toggle('dark', nextIsDark)
     document.documentElement.style.colorScheme = nextIsDark ? 'dark' : 'light'
-    localStorage.setItem('theme', nextIsDark ? 'dark' : 'light')
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', nextIsDark ? '#000000' : '#f5f5f7')
     setIsDark(nextIsDark)
+
+    try {
+      localStorage.setItem('theme', nextIsDark ? 'dark' : 'light')
+    } catch (error) {
+      if (!isStorageAccessError(error)) throw error
+      console.warn('Theme preference could not be saved.', error)
+    }
   }
 
-  if (window.location.pathname.replace(/\/+$/, '') === '/snake') {
+  if (currentPath === '/snake') {
     return (
       <Suspense
         fallback={
@@ -74,7 +91,7 @@ function App() {
     )
   }
 
-  if (window.location.pathname.replace(/\/+$/, '') === '/adventure') {
+  if (currentPath === '/adventure') {
     return (
       <Suspense
         fallback={
@@ -88,7 +105,7 @@ function App() {
     )
   }
 
-  if (window.location.pathname.replace(/\/+$/, '') === '/arkanoid') {
+  if (currentPath === '/arkanoid') {
     return (
       <Suspense
         fallback={
@@ -103,9 +120,7 @@ function App() {
   }
 
   if (
-    ['/arcade', '/runner'].includes(
-      window.location.pathname.replace(/\/+$/, ''),
-    )
+    ['/arcade', '/runner'].includes(currentPath)
   ) {
     return (
       <Suspense
@@ -123,7 +138,11 @@ function App() {
   return (
     <div className="home-page min-h-screen overflow-hidden bg-background text-foreground">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6 sm:px-10">
-        <a href="/" className="flex items-center gap-3 font-semibold tracking-tight">
+        <a
+          href="/"
+          aria-label="NOVA Play, početna stranica"
+          className="flex shrink-0 items-center gap-3 font-semibold tracking-tight"
+        >
           <span className="brand-mark flex size-9 items-center justify-center rounded-[13px] bg-primary text-primary-foreground">
             <svg aria-hidden="true" viewBox="0 0 36 36" className="size-6" fill="none">
               <path
@@ -140,7 +159,7 @@ function App() {
             nova<span className="text-primary">.play</span>
           </span>
         </a>
-        <div className="flex items-center gap-2 sm:gap-3">
+        <nav aria-label="Igre" className="hidden items-center gap-2 sm:flex">
           <Button
             render={<a href="/snake" />}
             nativeButton={false}
@@ -179,6 +198,16 @@ function App() {
           >
             <Gamepad2 aria-hidden="true" className="size-4" />
             <span className="hidden sm:inline">NOVA-84</span>
+          </Button>
+        </nav>
+        <div className="ml-auto flex items-center gap-2 sm:ml-3">
+          <Button
+            render={<a href="/arcade" />}
+            nativeButton={false}
+            className="rounded-full px-3 sm:hidden"
+          >
+            <Gamepad2 aria-hidden="true" className="size-4" />
+            Igraj
           </Button>
           <Button
             type="button"
@@ -232,7 +261,12 @@ function App() {
           </p>
 
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
-            <Button size="lg" className="hero-cta" onClick={scrollToStack}>
+            <Button
+              render={<a href="#games" />}
+              nativeButton={false}
+              size="lg"
+              className="hero-cta"
+            >
               Otkrij igre
               <ArrowDown aria-hidden="true" className="size-4" />
             </Button>
@@ -257,7 +291,7 @@ function App() {
         </div>
 
         <section
-          id="stack"
+          id="games"
           aria-label="Dostupne igre"
           className="relative z-10 mt-12 w-full max-w-2xl scroll-mt-8 rounded-2xl border border-border/70 bg-card/30 px-5 py-6 shadow-xl shadow-foreground/5 backdrop-blur-[2px] sm:mt-16 sm:px-8"
         >

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="sr">
+<html lang="sr-Latn">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -11,11 +11,21 @@
     <meta name="theme-color" content="#f5f5f7" />
     <title>NOVA Play — igre za svaki trenutak</title>
     <script>
-      const savedTheme = localStorage.getItem('theme')
+      let savedTheme
+      try {
+        savedTheme = localStorage.getItem('theme')
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === 'SecurityError')) {
+          throw error
+        }
+      }
       const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
       const isDark = savedTheme ? savedTheme === 'dark' : prefersDark
       document.documentElement.classList.toggle('dark', isDark)
       document.documentElement.style.colorScheme = isDark ? 'dark' : 'light'
+      document
+        .querySelector('meta[name="theme-color"]')
+        .setAttribute('content', isDark ? '#000000' : '#f5f5f7')
     </script>
   </head>
   <body>
